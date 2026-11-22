@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, request
 import os
-from tracer_core import CRAProtocolCore, seed_demo_data # Import our core logic and the seeder function
+from tracer_core import CRAProtocolCore
 
 app = Flask(__name__)
 
@@ -8,9 +8,6 @@ app = Flask(__name__)
 try:
     CORE = CRAProtocolCore()
     
-    # Seed data on startup for easy local testing
-    seed_demo_data(CORE)
-
     @app.teardown_appcontext
     def close_core_connection(exception=None):
         """Ensures the Neo4j driver connection is closed after each request."""
