@@ -9,7 +9,7 @@ from tracer_core_test_data import seed_demo_data
 # NOTE: In a real environment, always configure these via environment variables
 NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
 NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
-NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "your_strong_password")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")  # no default: fail closed
 DATABASE_NAME = "neo4j"
 # --- End Configuration ---
 
@@ -18,8 +18,14 @@ class CRAProtocolCore:
     Consolidated class for Data Loading, Risk Scoring, and Advanced Tracing Algorithms.
     """
     def __init__(self):
+        if not NEO4J_PASSWORD:
+            raise RuntimeError("NEO4J_PASSWORD env var is required (no default)")
         self.driver = GraphDatabase.driver(NEO4J_URI, auth=basic_auth(NEO4J_USER, NEO4J_PASSWORD))
         print(f"✅ CRA Protocol Core initialized and connected to Neo4j.")
+
+    def verify_connectivity(self):
+        self.driver.verify_connectivity()
+        return True
 
     def close(self):
         # NOTE: This is called by the Flask teardown hook in app.py
