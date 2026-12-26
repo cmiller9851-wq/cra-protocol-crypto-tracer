@@ -3,6 +3,8 @@ __pycache__/
 .venv/
 .env
 .env.*
+!.env.example
+!mobile/.env.example
 data/
 *.sqlite3
 node_modules/
