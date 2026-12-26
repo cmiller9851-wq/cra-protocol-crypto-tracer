@@ -18,9 +18,13 @@ This app is public-chain analysis. It is not a wallet, exchange, or custodial se
 | Tier | Status |
 | --- | --- |
 | Free basic tracing | Implemented, no registration required |
-| Professional investigations (saved cases, reports, watchlists, alerts) | Paid website license: $49/month or $490/year |
+| Professional investigations (saved cases, reports, watchlists, alerts) | Closed until a fee schedule and counsel review are evidenced. No subscription is sold in this workspace. |
 | Enterprise licensing / API | Documented against existing QPS quote/API channels; not sold in-app |
 
-Checkout uses Stripe hosted payment links on the live QuickPrompt account. Automatic tax is off, matching the other live QuickPrompt payment links. Fulfillment is a signed Stripe webhook on `https://tracer-api.quickprompt.solutions/api/v1/stripe/webhook`. The success page claims the license once from the checkout session id.
+The workspace surface is Create, Share, and Earn. Attribution, agreed royalty math, and settlement checks stay in the code. Creator Pay on this workspace is a short fee and rights summary. QuickPrompt supplies software and intellectual property only. It does not hold funds or keys. A licensed processor or bank would pay creators directly and collect the QuickPrompt fee separately. That path is not contracted here. No subscription is sold, no checkout is opened, and no regulatory approval is claimed.
+
+`CREATOR_PAY_LEGAL_READY` is false. The stated counsel package of 18 documents and 137 primary sources was not located in the repository, Drive, or mail, so those documents were not copied or treated as evidenced. Paid authorization stays closed until entity, fee schedule, counsel, provider contracts, and regional clearances are evidenced. Uncleared markets are refused before a quote can be created.
+
+Existing live payment links on quickprompt.solutions were left unchanged. This build does not deploy.
 
 IAP is **not** activated. Store billing stays off until App Store Connect / Play Console products exist.

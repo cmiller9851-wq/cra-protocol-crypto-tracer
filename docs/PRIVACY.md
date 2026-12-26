@@ -14,7 +14,8 @@ This notice covers the QPS CRA Crypto Tracer mobile apps and tracer API. The pro
 
 - Public wallet addresses and transaction hashes submitted for lookup.
 - Professional license key and tenant token for watchlists, saved investigations, alerts, and reports.
-- Stripe checkout session id, used once to deliver a paid license. Card data stays with Stripe.
+- Creator Pay quote id, offer id, consent time, and authorization id. These records do not include card data.
+- This workspace does not open checkout and does not collect card numbers.
 - Standard request metadata (time, path, truncated network address) with identifiers redacted in logs.
 
 ## Data not collected

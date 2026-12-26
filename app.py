@@ -15,7 +15,7 @@ from __future__ import annotations
 import os
 from typing import Any, Dict, Optional
 
-from flask import Flask, Response, jsonify, request
+from flask import Flask, Response, jsonify, redirect, request
 
 from chain_client import ChainClientError, lookup, provider_health
 from chain_ids import QueryRejected, classify_query, require_address, sanitize_query
@@ -27,6 +27,7 @@ from security import (
     redact,
     LOG,
 )
+import creator_pay
 import store
 
 
@@ -72,6 +73,157 @@ def create_app(core=None):
     @app.after_request
     def _after(resp):
         return apply_security_headers(resp)
+
+    def _wants_html() -> bool:
+        if request.form:
+            return True
+        accept = request.headers.get("Accept", "")
+        return "text/html" in accept and "application/json" not in accept
+
+    def _workspace(status: int = 200, **kwargs):
+        return Response(creator_pay.render_workspace(**kwargs), status=status, mimetype="text/html")
+
+    def _search_payload(raw: str):
+        kind, chain, normalized = classify_query(raw)
+        if kind == "address":
+            if hasattr(core, "get_address_intelligence"):
+                payload = core.get_address_intelligence(normalized)
+            elif getattr(core, "mode", None) == "live_public_chain" or not hasattr(core, "trace_and_format_graph"):
+                payload = lookup("address", chain, normalized)
+            else:
+                payload = core.trace_and_format_graph(normalized)
+        else:
+            payload = lookup("transaction", chain, normalized)
+        payload["classified_as"] = kind
+        payload["query"] = normalized
+        return payload
+
+    @app.route("/")
+    def workspace():
+        query = (request.args.get("q") or "").strip()
+        if not query:
+            return _workspace()
+        try:
+            payload = _search_payload(query)
+        except QueryRejected as exc:
+            return _workspace(400, query=query, error=str(exc))
+        except ChainClientError as exc:
+            return _workspace(502, query=query, error=f"Public chain lookup failed: {exc}")
+        except Exception:  # noqa: BLE001
+            LOG.exception("workspace search failed")
+            return _workspace(500, query=query, error="Search failed")
+        return _workspace(query=query, result_html=creator_pay.render_result(payload, request.url_root))
+
+    @app.route("/privacy")
+    def privacy_page():
+        return Response(creator_pay.render_privacy(), mimetype="text/html")
+
+    @app.route("/favicon.ico")
+    def favicon():
+        return Response(status=204)
+
+    @app.route("/creator-pay/quotes/<quote_id>")
+    def creator_pay_quote_page(quote_id):
+        return _workspace(403, error="Creator Pay legal review is not complete. Paid authorization stays closed.")
+        quote = store.get_creator_pay_quote(quote_id)
+        if not quote:
+            return _workspace(404, error="Quote not found.")
+        if quote["status"] == "authorized_pending_settlement":
+            return Response(
+                creator_pay.render_quote_page(authorization=creator_pay.authorization_payload(quote)),
+                mimetype="text/html",
+            )
+        if quote["status"] == "expired" or quote["expires_at"] <= store._now():
+            return Response(
+                creator_pay.render_quote_page(error="This quote expired. Review the price again."),
+                status=409,
+                mimetype="text/html",
+            )
+        return Response(
+            creator_pay.render_quote_page(quote=creator_pay.quote_payload(quote)),
+            mimetype="text/html",
+        )
+
+    @app.route("/api/v1/creator-pay/offers", methods=["GET"])
+    def creator_pay_offers():
+        return jsonify(creator_pay.offer_catalog()), 200
+
+    def _country() -> str:
+        return request.headers.get("CF-IPCountry") or request.headers.get("X-QPS-Country") or ""
+
+    def _legal_block():
+        if not creator_pay.market_allowed(_country()):
+            return _error("Creator Pay is not offered in this market", 451, creator_pay_legal_ready=False)
+        return _error(
+            "Creator Pay is not legally ready. No fee schedule, counsel review, or processor contract is evidenced.",
+            403,
+            creator_pay_legal_ready=False,
+            subscriptions=False,
+            checkout="disabled",
+        )
+
+    @app.route("/api/v1/creator-pay/quotes", methods=["POST"])
+    def creator_pay_quote():
+        blocked = _legal_block()
+        if blocked:
+            return blocked
+        body = request.get_json(silent=True) or {}
+        offer_id = str(request.form.get("offer_id") or body.get("offer_id") or "")
+        offer = creator_pay.get_offer(offer_id)
+        if not offer:
+            if _wants_html():
+                return _workspace(400, error="Choose a published professional license.")
+            return _error("Unknown offer", 400)
+        quote = store.create_creator_pay_quote(offer_id, creator_pay.QUOTE_TTL_SECONDS)
+        payload = creator_pay.quote_payload(quote)
+        if _wants_html():
+            return redirect(f"/creator-pay/quotes/{quote['quote_id']}", code=303)
+        return jsonify(payload), 201
+
+    @app.route("/api/v1/creator-pay/quotes/<quote_id>", methods=["GET"])
+    def creator_pay_quote_get(quote_id):
+        return _legal_block()
+        quote = store.get_creator_pay_quote(quote_id)
+        if not quote:
+            return _error("Quote not found", 404)
+        return jsonify(creator_pay.quote_payload(quote)), 200
+
+    @app.route("/api/v1/creator-pay/authorize", methods=["POST"])
+    def creator_pay_authorize():
+        blocked = _legal_block()
+        if blocked:
+            return blocked
+        body = request.get_json(silent=True) or {}
+        quote_id = str(request.form.get("quote_id") or body.get("quote_id") or "")
+        consent = request.form.get("consent") or body.get("consent")
+        consented = consent is True or str(consent).lower() in {"yes", "true", "1", "on"}
+        quote = store.get_creator_pay_quote(quote_id) if quote_id else None
+        if not quote:
+            if _wants_html():
+                return _workspace(404, error="Quote not found.")
+            return _error("Quote not found", 404)
+        shown = creator_pay.quote_payload(quote)
+        if not consented:
+            if _wants_html():
+                return Response(
+                    creator_pay.render_quote_page(quote=shown, error="Consent is required before checkout."),
+                    status=400,
+                    mimetype="text/html",
+                )
+            return _error("Consent is required before checkout", 400, quote=shown)
+        authorized = store.authorize_creator_pay_quote(quote_id)
+        if not authorized or authorized["status"] == "expired":
+            if _wants_html():
+                return _workspace(409, error="This quote expired. Review the price again.")
+            return _error("Quote expired", 409)
+        if authorized["status"] != "authorized_pending_settlement":
+            if _wants_html():
+                return _workspace(409, error="This quote cannot be authorized.")
+            return _error("Quote cannot be authorized", 409)
+        payload = creator_pay.authorization_payload(authorized)
+        if _wants_html():
+            return redirect(f"/creator-pay/quotes/{authorized['quote_id']}", code=303)
+        return jsonify(payload), 200
 
     @app.route("/healthz")
     def healthz():
@@ -440,6 +592,7 @@ def create_app(core=None):
                 "Google Play Billing stay off until store products exist."
             ),
             "qps_web_plans": "https://quickprompt.solutions/tracer",
+            "creator_pay": "/api/v1/creator-pay/offers",
             "iap_enabled": False,
             "note": "Website checkout issues a professional license. Store billing stays off.",
         }), 200
