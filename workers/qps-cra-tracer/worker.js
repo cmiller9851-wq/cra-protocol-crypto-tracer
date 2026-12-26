@@ -800,7 +800,79 @@ async function ensureSchema(env) {
       FOREIGN KEY(tenant_id) REFERENCES tenants(tenant_id) ON DELETE CASCADE)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS rate_limits (
       ip TEXT PRIMARY KEY, window_start INTEGER NOT NULL, count INTEGER NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS licenses (
+      license_id TEXT PRIMARY KEY, license_hash TEXT NOT NULL UNIQUE, license_plain TEXT,
+      checkout_session_id TEXT UNIQUE, subscription_id TEXT, offer_id TEXT NOT NULL,
+      status TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`),
   ]);
+  try {
+    await env.DB.prepare("ALTER TABLE tenants ADD COLUMN license_id TEXT").run();
+  } catch {
+    // Column already exists on upgraded databases.
+  }
+}
+
+const TRACER_OFFERS = new Set([
+  "cra_crypto_tracer_professional",
+  "cra_crypto_tracer_professional_annual",
+]);
+
+function hexFromBytes(bytes) {
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function hmacSha256Hex(secret, message) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(message));
+  return hexFromBytes(new Uint8Array(sig));
+}
+
+async function verifyStripeSignature(raw, header, secret) {
+  if (!header || !secret) return false;
+  const parts = Object.fromEntries(
+    header.split(",").map((item) => {
+      const trimmed = item.trim();
+      const idx = trimmed.indexOf("=");
+      return idx === -1 ? [trimmed, ""] : [trimmed.slice(0, idx), trimmed.slice(idx + 1)];
+    }),
+  );
+  const timestamp = Number(parts.t);
+  if (!timestamp || Math.abs(Date.now() / 1000 - timestamp) > 300) return false;
+  const expected = await hmacSha256Hex(secret, `${parts.t}.${raw}`);
+  const candidates = header.split(",").filter((item) => item.startsWith("v1=")).map((item) => item.slice(3));
+  return candidates.some((value) => value.length === expected.length && timingSafeEqual(value, expected));
+}
+
+async function redeemLicense(licenseKey, env) {
+  const key = String(licenseKey || "").trim();
+  if (!key) return null;
+  const digest = await hashToken(key, env);
+  const row = await env.DB.prepare("SELECT license_id, license_hash, status FROM licenses WHERE license_hash = ?").bind(digest).first();
+  if (row && timingSafeEqual(digest, row.license_hash) && row.status === "active") return row.license_id;
+  return null;
+}
+
+async function issuePaidLicense(env, session) {
+  const offerId = String(session.metadata?.offer_id || session.subscription_details?.metadata?.offer_id || "");
+  if (!TRACER_OFFERS.has(offerId)) return;
+  if (session.payment_status && session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return;
+  const sessionId = String(session.id || "");
+  if (!sessionId.startsWith("cs_")) return;
+  const existing = await env.DB.prepare("SELECT license_id FROM licenses WHERE checkout_session_id = ?").bind(sessionId).first();
+  if (existing) return;
+  const licenseId = crypto.randomUUID();
+  const key = `qp_tracer_${newToken()}`;
+  const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id || null;
+  await env.DB.prepare(
+    `INSERT INTO licenses(license_id, license_hash, license_plain, checkout_session_id, subscription_id, offer_id, status, claimed, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, 'active', 0, ?)`,
+  ).bind(licenseId, await hashToken(key, env), key, sessionId, subscriptionId, offerId, nowIso()).run();
 }
 
 async function checkRateLimit(request, env) {
@@ -825,8 +897,12 @@ async function resolveTenant(request, env) {
   const token = extractBearer(request);
   if (!token) return null;
   const digest = await hashToken(token, env);
-  const row = await env.DB.prepare("SELECT tenant_id, token_hash FROM tenants WHERE token_hash = ?").bind(digest).first();
-  if (row && timingSafeEqual(digest, row.token_hash)) return row.tenant_id;
+  const row = await env.DB.prepare(
+    `SELECT tenants.tenant_id, tenants.token_hash, licenses.status
+     FROM tenants LEFT JOIN licenses ON licenses.license_id = tenants.license_id
+     WHERE tenants.token_hash = ?`,
+  ).bind(digest).first();
+  if (row && timingSafeEqual(digest, row.token_hash) && row.status === "active") return row.tenant_id;
   return null;
 }
 
@@ -843,7 +919,8 @@ function privacyJson() {
     custody: false,
     collects: [
       "Search queries for public addresses and transaction hashes",
-      "Optional tenant token for watchlists and saved investigations",
+      "Professional license key and tenant token for watchlists, saved investigations, alerts, and reports",
+      "Stripe checkout session id used once to deliver a paid license",
       "Standard request logs with redacted identifiers",
     ],
     does_not_collect: ["Seed phrases", "Private keys", "Wallet signing material", "Payment card data"],
@@ -1032,17 +1109,67 @@ async function handle(request, env) {
     }
   }
 
+  if (path === "/api/v1/stripe/webhook" && request.method === "POST") {
+    const raw = await request.text();
+    const ok = await verifyStripeSignature(raw, request.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET);
+    if (!ok) return json({ error: "Invalid webhook signature" }, 400);
+    let event;
+    try {
+      event = JSON.parse(raw);
+    } catch {
+      return json({ error: "Invalid webhook payload" }, 400);
+    }
+    const type = String(event.type || "");
+    const obj = event.data?.object || {};
+    if (type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") {
+      await issuePaidLicense(env, obj);
+    } else if (type === "customer.subscription.deleted" || type === "customer.subscription.updated") {
+      const status = String(obj.status || "");
+      const subscriptionId = String(obj.id || "");
+      if (subscriptionId && (type === "customer.subscription.deleted" || ["canceled", "unpaid", "incomplete_expired"].includes(status))) {
+        await env.DB.prepare("UPDATE licenses SET status = 'inactive' WHERE subscription_id = ?").bind(subscriptionId).run();
+      } else if (subscriptionId && status === "active") {
+        await env.DB.prepare("UPDATE licenses SET status = 'active' WHERE subscription_id = ?").bind(subscriptionId).run();
+      }
+    }
+    return json({ received: true });
+  }
+
+  if (path === "/api/v1/licenses/claim" && request.method === "POST") {
+    const body = await readJson(request);
+    const sessionId = String(body.session_id || "");
+    if (!/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) return json({ error: "A checkout session id is required" }, 400);
+    const row = await env.DB.prepare(
+      "SELECT license_id, license_plain, claimed, status FROM licenses WHERE checkout_session_id = ?",
+    ).bind(sessionId).first();
+    if (!row || row.status !== "active") return json({ status: "pending", error: "Payment confirmation is still pending" }, 409);
+    if (row.claimed || !row.license_plain) return json({ error: "This license was already claimed. Use the key you saved." }, 409);
+    await env.DB.prepare("UPDATE licenses SET claimed = 1, license_plain = NULL WHERE license_id = ?").bind(row.license_id).run();
+    return json({
+      status: "claimed",
+      license_key: row.license_plain,
+      note: "Save this license key. It is shown once. Basic tracing stays free without it.",
+    });
+  }
+
   if (path === "/api/v1/session" && request.method === "POST") {
     const body = await readJson(request);
+    const licenseId = await redeemLicense(body.license_key, env);
+    if (!licenseId) {
+      return json({
+        error: "A paid professional license is required for watchlists, saved cases, alerts, and reports",
+        checkout: "https://quickprompt.solutions/tracer",
+      }, 402);
+    }
     const tenantId = crypto.randomUUID();
     const token = newToken();
-    await env.DB.prepare("INSERT INTO tenants(tenant_id, token_hash, created_at, label) VALUES (?, ?, ?, ?)")
-      .bind(tenantId, await hashToken(token, env), nowIso(), String(body.label || "device").slice(0, 80))
+    await env.DB.prepare("INSERT INTO tenants(tenant_id, token_hash, created_at, label, license_id) VALUES (?, ?, ?, ?, ?)")
+      .bind(tenantId, await hashToken(token, env), nowIso(), String(body.label || "device").slice(0, 80), licenseId)
       .run();
     return json({
       tenant_id: tenantId,
       token,
-      note: "Optional account for watchlists and saved investigations. Basic tracing needs no registration.",
+      note: "Professional license accepted. Basic tracing needs no registration.",
     }, 201);
   }
 
@@ -1157,6 +1284,8 @@ async function handle(request, env) {
   }
 
   if (path === "/api/v1/reports" && request.method === "POST") {
+    const [, reportErr] = await requireTenant(request, env);
+    if (reportErr) return reportErr;
     const body = await readJson(request);
     try {
       const [kind, chain, normalized] = classifyQuery(String(body.query || ""));
@@ -1184,12 +1313,13 @@ async function handle(request, env) {
   if (path === "/api/v1/commercial" && request.method === "GET") {
     return json({
       basic_tracing: "free_without_registration",
-      professional_investigations: "planned_store_iap",
+      professional_investigations: "paid_web_license",
+      professional_checkout: "https://quickprompt.solutions/tracer",
       enterprise_api: "existing_qps_governed_api_and_quotes",
-      mobile_billing: "Paid digital features in the iOS/Android apps must use Apple In-App Purchase and Google Play Billing. Web Stripe checkout is not reused inside the mobile client.",
-      qps_web_plans: "https://quickprompt.solutions/plans",
+      mobile_billing: "The mobile app accepts a license key purchased on the website. It does not embed Stripe checkout. Apple In-App Purchase and Google Play Billing stay off until store products exist.",
+      qps_web_plans: "https://quickprompt.solutions/tracer",
       iap_enabled: false,
-      note: "Owner approved proceeding, but store billing stays off until App Store Connect and Play Console products exist.",
+      note: "Website checkout issues a professional license. Store billing stays off.",
     });
   }
 
