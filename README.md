@@ -7,7 +7,7 @@
   <a href="https://quickprompt.solutions/go/api?utm_source=github&utm_medium=readme&utm_campaign=cra-protocol-crypto-tracer&utm_content=readme_api"><img alt="Metered Governed API $0.25 per run" src="https://img.shields.io/badge/Metered%20API-%240.25%2Frun-2ea44f?style=for-the-badge"></a>
 </p>
 
-> **QuickPrompt Solutions**: [Crypto Tracer Professional, $49/mo](https://buy.stripe.com/14AdR3c5lbFsg8ga7e8IU15?client_reference_id=src_gh_cra-protocol-crypto-tracer_pro&utm_source=github&utm_medium=readme&utm_campaign=cra-protocol-crypto-tracer&utm_content=readme_tracer) · [Crypto Tracer Professional, $490/year](https://buy.stripe.com/bJe9AN9Xd24S4pybbi8IU16?client_reference_id=src_gh_cra-protocol-crypto-tracer_annual&utm_source=github&utm_medium=readme&utm_campaign=cra-protocol-crypto-tracer&utm_content=readme_tracer_annual) · [Product page](https://quickprompt.solutions/tracer) · [Metered Governed API, $0.25/run](https://quickprompt.solutions/go/api?utm_source=github&utm_medium=readme&utm_campaign=cra-protocol-crypto-tracer&utm_content=readme_api) · [Public proof](https://quickprompt.solutions/proof?utm_source=github&utm_medium=readme&utm_campaign=cra-protocol-crypto-tracer&utm_content=readme_proof)
+> **QuickPrompt Solutions**: [Product page](https://quickprompt.solutions/tracer) · [Metered Governed API, $0.25/run](https://quickprompt.solutions/go/api?utm_source=github&utm_medium=readme&utm_campaign=cra-protocol-crypto-tracer&utm_content=readme_api) · [Public proof](https://quickprompt.solutions/proof?utm_source=github&utm_medium=readme&utm_campaign=cra-protocol-crypto-tracer&utm_content=readme_proof)
 
 
 ## Project Goal
@@ -51,6 +51,8 @@ API Endpoints
  * Trace Initiation (Visualization Ready): /api/v1/trace_graph?start_address=<hash>
  * Mixer Analysis Correlation: /api/v1/analyze_mixer?source_address=<hash>&mixer_name=<name>
  * Address Intelligence: /api/v1/address/<hash>
+ * Trace and Creator Pay workspace: /
+ * Creator Pay offers: /api/v1/creator-pay/offers
  * Public search: /api/v1/search?q=<address-or-tx>
  * Transaction lookup: /api/v1/tx/<hash>
  * Networks: /api/v1/networks

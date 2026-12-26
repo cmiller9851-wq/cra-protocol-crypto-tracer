@@ -77,6 +77,15 @@ def init_db() -> None:
                     claimed INTEGER NOT NULL DEFAULT 0,
                     created_at TEXT NOT NULL
                 );
+                CREATE TABLE IF NOT EXISTS creator_pay_quotes (
+                    quote_id TEXT PRIMARY KEY,
+                    offer_id TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    authorization_id TEXT,
+                    consented_at TEXT
+                );
                 """
             )
             cols = {row[1] for row in conn.execute("PRAGMA table_info(tenants)")}
@@ -351,3 +360,87 @@ def list_alerts(tenant_id: str) -> List[Dict[str, Any]]:
         return [dict(r) for r in rows]
     finally:
         conn.close()
+
+
+def create_creator_pay_quote(offer_id: str, ttl_seconds: int = 1800) -> Dict[str, str]:
+    init_db()
+    quote_id = "cpq_" + uuid.uuid4().hex
+    created = time.time()
+    expires = created + ttl_seconds
+    created_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(created))
+    expires_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(expires))
+    with _LOCK:
+        conn = connect()
+        try:
+            conn.execute(
+                """INSERT INTO creator_pay_quotes(
+                    quote_id, offer_id, status, created_at, expires_at, authorization_id, consented_at
+                ) VALUES (?,?,?,?,?,?,?)""",
+                (quote_id, offer_id, "quoted", created_at, expires_at, None, None),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    return {
+        "quote_id": quote_id,
+        "offer_id": offer_id,
+        "status": "quoted",
+        "created_at": created_at,
+        "expires_at": expires_at,
+    }
+
+
+def get_creator_pay_quote(quote_id: str) -> Optional[Dict[str, Any]]:
+    init_db()
+    conn = connect()
+    try:
+        row = conn.execute(
+            """SELECT quote_id, offer_id, status, created_at, expires_at, authorization_id, consented_at
+               FROM creator_pay_quotes WHERE quote_id = ?""",
+            (quote_id,),
+        ).fetchone()
+        return dict(row) if row else None
+    finally:
+        conn.close()
+
+
+def authorize_creator_pay_quote(quote_id: str) -> Optional[Dict[str, Any]]:
+    init_db()
+    with _LOCK:
+        conn = connect()
+        try:
+            row = conn.execute(
+                """SELECT quote_id, offer_id, status, created_at, expires_at, authorization_id, consented_at
+                   FROM creator_pay_quotes WHERE quote_id = ?""",
+                (quote_id,),
+            ).fetchone()
+            if not row:
+                return None
+            quote = dict(row)
+            if quote["expires_at"] <= _now() and quote["status"] == "quoted":
+                conn.execute(
+                    "UPDATE creator_pay_quotes SET status = 'expired' WHERE quote_id = ?",
+                    (quote_id,),
+                )
+                conn.commit()
+                quote["status"] = "expired"
+                return quote
+            if quote["status"] == "authorized_pending_settlement" and quote["authorization_id"]:
+                return quote
+            if quote["status"] != "quoted":
+                return quote
+            authorization_id = "cpa_" + uuid.uuid4().hex
+            consented_at = _now()
+            conn.execute(
+                """UPDATE creator_pay_quotes
+                   SET status = 'authorized_pending_settlement', authorization_id = ?, consented_at = ?
+                   WHERE quote_id = ?""",
+                (authorization_id, consented_at, quote_id),
+            )
+            conn.commit()
+            quote["status"] = "authorized_pending_settlement"
+            quote["authorization_id"] = authorization_id
+            quote["consented_at"] = consented_at
+            return quote
+        finally:
+            conn.close()

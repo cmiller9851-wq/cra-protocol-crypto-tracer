@@ -48,3 +48,12 @@ CREATE TABLE IF NOT EXISTS licenses (
   claimed INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS creator_pay_quotes (
+  quote_id TEXT PRIMARY KEY,
+  offer_id TEXT NOT NULL,
+  status TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  authorization_id TEXT,
+  consented_at TEXT
+);

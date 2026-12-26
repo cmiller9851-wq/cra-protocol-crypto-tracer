@@ -804,6 +804,9 @@ async function ensureSchema(env) {
       license_id TEXT PRIMARY KEY, license_hash TEXT NOT NULL UNIQUE, license_plain TEXT,
       checkout_session_id TEXT UNIQUE, subscription_id TEXT, offer_id TEXT NOT NULL,
       status TEXT NOT NULL, claimed INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL)`),
+    env.DB.prepare(`CREATE TABLE IF NOT EXISTS creator_pay_quotes (
+      quote_id TEXT PRIMARY KEY, offer_id TEXT NOT NULL, status TEXT NOT NULL,
+      created_at TEXT NOT NULL, expires_at TEXT NOT NULL, authorization_id TEXT, consented_at TEXT)`),
   ]);
   try {
     await env.DB.prepare("ALTER TABLE tenants ADD COLUMN license_id TEXT").run();
@@ -951,25 +954,289 @@ async function readJson(request) {
   }
 }
 
+const CREATOR_PAY_RIGHTS = "QuickPrompt supplies software and intellectual property only. It does not hold funds or keys. A licensed processor or bank pays creators directly and collects the QuickPrompt fee separately. No subscription is sold. No fee is deducted unless it is shown before authorization. No regulatory approval is claimed.";
+const CLEARED_MARKETS = new Set(["US","AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","IS","LI","NO","GB","CA","AU","NZ","SG","JP","BR","IN"]);
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  }[ch]));
+}
+
+function publicCreatorOffer(offer) {
+  return {
+    offer_id: offer.offer_id,
+    name: offer.name,
+    amount_cents: offer.amount_cents,
+    currency: offer.currency,
+    display_price: offer.display_price,
+    billing: offer.billing,
+    billing_disclosure: offer.billing_disclosure,
+    platform_fee_cents: 0,
+    creator_royalty_cents: 0,
+    tax_added: false,
+    fee_disclosure: CREATOR_PAY_RIGHTS,
+    attribution: CREATOR_PAY_RIGHTS,
+    settlement_rail: "none",
+    checkout: "disabled",
+  };
+}
+
+function creatorPayCatalog() {
+  return {
+    engine: "creator_pay",
+    seller: "QuickPrompt Solutions LLC",
+    product: "QPS CRA Crypto Tracer",
+    basic_tracing: {
+      offer_id: "cra_crypto_tracer_basic",
+      price: "$0.00",
+      amount_cents: 0,
+      consent_required: false,
+      note: "Public Bitcoin and Ethereum lookup. No account and no payment.",
+    },
+    offers: [],
+    subscriptions: false,
+    rights_summary: CREATOR_PAY_RIGHTS,
+    settlement_rail: "licensed_processor_or_bank_not_contracted",
+    checkout: "disabled",
+    revenue_recognition: "not_recognized_until_reconciled_settlement",
+    creator_pay_ready: false,
+    legal: {
+      creator_pay_legal_ready: false,
+      documents_located: 0,
+      documents_expected: 18,
+      primary_sources_located: 0,
+      primary_sources_expected: 137,
+      regulatory_approval_claimed: false,
+      subscriptions: false,
+      holds_funds: false,
+      holds_keys: false,
+    },
+  };
+}
+
+function creatorPayBlocked(request) {
+  const country = String(request.headers.get("CF-IPCountry") || request.headers.get("X-QPS-Country") || "").toUpperCase();
+  if (!CLEARED_MARKETS.has(country)) {
+    return json({ error: "Creator Pay is not offered in this market", creator_pay_legal_ready: false }, 451);
+  }
+  return json({
+    error: "Creator Pay is not legally ready. No fee schedule, counsel review, or processor contract is evidenced.",
+    creator_pay_legal_ready: false,
+    subscriptions: false,
+    checkout: "disabled",
+  }, 403);
+}
+
+function wantsHtml(request) {
+  const type = request.headers.get("content-type") || "";
+  if (type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data")) return true;
+  const accept = request.headers.get("accept") || "";
+  return accept.includes("text/html") && !accept.includes("application/json");
+}
+
+async function readBody(request) {
+  const type = request.headers.get("content-type") || "";
+  if (type.includes("application/json")) return readJson(request);
+  if (type.includes("application/x-www-form-urlencoded") || type.includes("multipart/form-data")) {
+    const form = await request.formData();
+    const out = {};
+    for (const [key, value] of form.entries()) out[key] = String(value);
+    return out;
+  }
+  return readJson(request);
+}
+
+function workspacePage({ query = "", resultHtml = "", error = "", quote = null, authorization = null } = {}) {
+  let quoteHtml = "";
+  if (authorization) {
+    const offer = authorization.offer;
+    quoteHtml = `<section class="card" id="authorization"><h2>Authorization recorded</h2>
+      <p>Status: authorized, pending settlement. This is not a completed payment.</p>
+      <p>${escapeHtml(offer.name)}: ${escapeHtml(offer.display_price)}. ${escapeHtml(offer.billing_disclosure)}</p>
+      <p>${escapeHtml(CREATOR_PAY_RIGHTS)}</p>
+      <p>No checkout is opened from this workspace.</p></section>`;
+  } else if (quote) {
+    const offer = quote.offer;
+    quoteHtml = `<section class="card" id="quote"><h2>Review before authorization</h2>
+      <p><strong>${escapeHtml(offer.name)}</strong></p>
+      <p>${escapeHtml(offer.display_price)}</p>
+      <p>${escapeHtml(offer.billing_disclosure)}</p>
+      <p>${escapeHtml(offer.fee_disclosure)}</p>
+      <p>${escapeHtml(offer.attribution)}</p>
+      <p>Quote ${escapeHtml(quote.quote_id)} expires at ${escapeHtml(quote.expires_at)}.</p>
+      <form method="post" action="/api/v1/creator-pay/authorize">
+        <input type="hidden" name="quote_id" value="${escapeHtml(quote.quote_id)}">
+        <label><input type="checkbox" name="consent" value="yes" required> I have reviewed the price, renewal terms, seller, and fees, and I authorize this checkout.</label>
+        <p><button type="submit">Authorize checkout</button></p>
+      </form></section>`;
+  }
+  const errorHtml = error ? `<p role="alert">${escapeHtml(error)}</p>` : "";
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace and Creator Pay</title>
+<style>
+body{font-family:Georgia,serif;background:#0b1020;color:#e8edf7;margin:0;padding:24px;line-height:1.5}
+main{max-width:920px;margin:0 auto} a{color:#f4bc4f} input,button{font:inherit;padding:8px 10px;box-sizing:border-box;max-width:100%}
+input[type=text],input:not([type]){width:100%} button{background:#f4bc4f;border:0;color:#1a1204;cursor:pointer}
+.card{background:#151b2e;padding:16px;border-radius:12px;margin:16px 0} pre{white-space:pre-wrap;word-break:break-word}
+</style></head><body><main>
+<p><a href="/">Trace and Creator Pay</a> · <a href="/privacy">Privacy</a> · <a href="/delete-account">Delete account</a></p>
+<h1>Trace and Creator Pay</h1>
+<p>Free public-chain tracing. This workspace does not ask for a seed phrase or private key, does not sign transactions, and does not take custody.</p>
+${errorHtml}
+<section class="card"><h2>Basic tracing</h2><p>$0.00</p>
+<p>Look up a public Bitcoin or Ethereum address or transaction hash. No account required.</p>
+<form method="get" action="/"><label>Public address or transaction hash<br>
+<input name="q" value="${escapeHtml(query)}" autocomplete="off" spellcheck="false"></label>
+<p><button type="submit">Trace</button></p></form>${resultHtml}</section>
+<section class="card"><h2>Fees and rights</h2>
+<p>${escapeHtml(CREATOR_PAY_RIGHTS)}</p>
+<p>Creator Pay legal review is not complete. Paid authorization stays closed.</p></section>
+${quoteHtml}
+</main></body></html>`;
+}
+
+function quotePage({ quote = null, authorization = null, error = "" } = {}) {
+  const errorHtml = error ? `<p role="alert">${escapeHtml(error)}</p>` : "";
+  let body = "<h1>Creator Pay</h1>";
+  if (authorization) {
+    const offer = authorization.offer;
+    body = `<h1>Authorization recorded</h1><div class="card">
+      <p>Status: authorized, pending settlement. This is not a completed payment.</p>
+      <p>${escapeHtml(offer.name)}: ${escapeHtml(offer.display_price)}. ${escapeHtml(offer.billing_disclosure)}</p>
+      <p>${escapeHtml(CREATOR_PAY_RIGHTS)}</p>
+      <p>No checkout is opened from this workspace.</p></div>`;
+  } else if (quote) {
+    const offer = quote.offer;
+    body = `<h1>Review before authorization</h1><div class="card">
+      <p><strong>${escapeHtml(offer.name)}</strong></p>
+      <p>${escapeHtml(offer.display_price)}</p>
+      <p>${escapeHtml(offer.billing_disclosure)}</p>
+      <p>${escapeHtml(offer.fee_disclosure)}</p>
+      <p>${escapeHtml(offer.attribution)}</p>
+      <p>Quote ${escapeHtml(quote.quote_id)} expires at ${escapeHtml(quote.expires_at)}.</p>
+      <form method="post" action="/api/v1/creator-pay/authorize">
+        <input type="hidden" name="quote_id" value="${escapeHtml(quote.quote_id)}">
+        <label><input type="checkbox" name="consent" value="yes" required> I have reviewed the price, renewal terms, seller, and fees, and I authorize this checkout.</label>
+        <p><button type="submit">Authorize checkout</button></p>
+      </form></div>`;
+  }
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Pay review</title>
+<style>body{font-family:Georgia,serif;background:#0b1020;color:#e8edf7;margin:0;padding:24px;line-height:1.5}main{max-width:760px;margin:0 auto}a{color:#f4bc4f}button{font:inherit;background:#f4bc4f;border:0;padding:8px 12px}.card{background:#151b2e;padding:16px;border-radius:12px}</style>
+</head><body><main><p><a href="/">Trace and Creator Pay</a></p>${errorHtml}${body}</main></body></html>`;
+}
+
+function quotePayload(row) {
+  return {
+    quote_id: row.quote_id,
+    status: "closed",
+    expires_at: row.expires_at,
+    checkout_url: null,
+    checkout: "disabled",
+    creator_pay_legal_ready: false,
+    note: "Creator Pay legal review is not complete. Paid authorization stays closed.",
+  };
+}
+
+function ledgerNeeded(path, method) {
+  if (path.startsWith("/api/v1/creator-pay/quotes") || path === "/api/v1/creator-pay/authorize") return true;
+  if (path === "/api/v1/stripe/webhook" || path === "/api/v1/licenses/claim" || path === "/api/v1/session") return true;
+  if (path === "/api/v1/account" || path.startsWith("/api/v1/watchlist") || path.startsWith("/api/v1/investigations") || path.startsWith("/api/v1/alerts") || path === "/api/v1/reports") return true;
+  if (path === "/delete-account" && method === "POST") return true;
+  return false;
+}
+
 async function handle(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
 
   if (request.method === "OPTIONS") return new Response(null, { status: 204 });
 
-  await ensureSchema(env);
-  const limited = await checkRateLimit(request, env);
-  if (limited) return limited;
+  if (
+    (path === "/api/v1/creator-pay/quotes" || path === "/api/v1/creator-pay/authorize") && request.method === "POST"
+    || path.startsWith("/api/v1/creator-pay/quotes/") && request.method === "GET"
+  ) {
+    return creatorPayBlocked(request);
+  }
+  if (path.startsWith("/creator-pay/quotes/") && request.method === "GET") {
+    return html(quotePage({ error: "Creator Pay legal review is not complete. Paid authorization stays closed." }), 403);
+  }
+
+  let ledgerReady = true;
+  try {
+    await ensureSchema(env);
+    const limited = await checkRateLimit(request, env);
+    if (limited) return limited;
+  } catch (err) {
+    ledgerReady = false;
+    console.log(JSON.stringify({ error: "ledger_unavailable", name: err && err.name }));
+  }
+  if (!ledgerReady && (ledgerNeeded(path, request.method) || path.startsWith("/creator-pay/quotes/"))) {
+    if (wantsHtml(request) || path === "/delete-account") {
+      return html(workspacePage({ error: "The license ledger is unavailable. Free tracing still works." }), 503);
+    }
+    return json({ error: "License ledger unavailable", free_tracing: true }, 503);
+  }
 
   console.log(JSON.stringify({ method: request.method, path: redact(path) }));
 
   if (path === "/healthz" && request.method === "GET") {
     const health = await providerHealth();
-    if (!health.ok) return json({ status: "unhealthy", error: "ConnectionError", providers: health.providers }, 503);
-    return json({ status: "ok", mode: "live_public_chain", providers: health.providers });
+    if (!health.ok) return json({ status: "unhealthy", error: "ConnectionError", providers: health.providers, ledger: ledgerReady ? "ok" : "unavailable" }, 503);
+    return json({
+      status: ledgerReady ? "ok" : "degraded",
+      mode: "live_public_chain",
+      providers: health.providers,
+      ledger: ledgerReady ? "ok" : "unavailable",
+      free_tracing: true,
+    }, ledgerReady ? 200 : 503);
   }
 
-  if ((path === "/" || path === "/privacy") && request.method === "GET") {
+  if (path === "/" && request.method === "GET") {
+    const query = String(url.searchParams.get("q") || "").trim();
+    if (!query) return html(workspacePage());
+    try {
+      const [kind, chain, normalized] = classifyQuery(query);
+      const payload = kind === "address" ? await getAddressIntelligence(normalized) : await lookup("transaction", chain, normalized);
+      payload.classified_as = kind;
+      payload.query = normalized;
+      return html(workspacePage({
+        query,
+        resultHtml: `<pre>${escapeHtml(JSON.stringify(payload, null, 2))}</pre>`,
+      }));
+    } catch (err) {
+      const message = err instanceof QueryRejected || err instanceof ChainClientError ? err.message : "Search failed";
+      const status = err instanceof QueryRejected ? 400 : err instanceof ChainClientError ? 502 : 500;
+      return html(workspacePage({ query, error: message }), status);
+    }
+  }
+
+  if (path === "/api/v1/creator-pay/offers" && request.method === "GET") {
+    return json(creatorPayCatalog());
+  }
+
+  if (path === "/api/v1/creator-pay/quotes" && request.method === "POST") {
+    return creatorPayBlocked(request);
+  }
+
+  if ((path.startsWith("/creator-pay/quotes/") || path.startsWith("/api/v1/creator-pay/quotes/")) && request.method === "GET") {
+    if (wantsHtml(request) || path.startsWith("/creator-pay/quotes/")) {
+      return html(quotePage({ error: "Creator Pay legal review is not complete. Paid authorization stays closed." }), 403);
+    }
+    return creatorPayBlocked(request);
+  }
+
+  if (path === "/api/v1/creator-pay/authorize" && request.method === "POST") {
+    return creatorPayBlocked(request);
+  }
+
+  if (path === "/favicon.ico" && request.method === "GET") {
+    return new Response(null, { status: 204 });
+  }
+
+  if (path === "/privacy" && request.method === "GET") {
     return html(pageShell("QPS CRA Crypto Tracer privacy", `
       <h1>QPS CRA Crypto Tracer privacy</h1>
       <p>Effective 2026-12-25. Operator: QuickPrompt Solutions LLC. Contact: <a href="mailto:info@quickprompt.solutions">info@quickprompt.solutions</a>.</p>
@@ -1315,6 +1582,7 @@ async function handle(request, env) {
       basic_tracing: "free_without_registration",
       professional_investigations: "paid_web_license",
       professional_checkout: "https://quickprompt.solutions/tracer",
+      creator_pay: "/api/v1/creator-pay/offers",
       enterprise_api: "existing_qps_governed_api_and_quotes",
       mobile_billing: "The mobile app accepts a license key purchased on the website. It does not embed Stripe checkout. Apple In-App Purchase and Google Play Billing stay off until store products exist.",
       qps_web_plans: "https://quickprompt.solutions/tracer",
