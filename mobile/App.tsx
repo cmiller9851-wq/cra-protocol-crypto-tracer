@@ -39,6 +39,7 @@ export default function App() {
   const [result, setResult] = useState<SearchResult | null>(null);
   const [trace, setTrace] = useState<TraceResult | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const [licenseKey, setLicenseKey] = useState("");
   const tokenRef = useRef<string | null>(null);
   const sessionPromise = useRef<Promise<string> | null>(null);
   const [watch, setWatch] = useState<any[]>([]);
@@ -74,8 +75,12 @@ export default function App() {
   async function ensureSession() {
     if (tokenRef.current) return tokenRef.current;
     if (sessionPromise.current) return sessionPromise.current;
+    const key = licenseKey.trim();
+    if (!key) {
+      throw new ApiError("Enter the professional license key from https://quickprompt.solutions/tracer", 402);
+    }
     sessionPromise.current = (async () => {
-      const created = await api.createSession();
+      const created = await api.createSession(key);
       await storage.setToken(created.token);
       tokenRef.current = created.token;
       setToken(created.token);
@@ -150,7 +155,8 @@ export default function App() {
   async function exportReport() {
     if (!query && !result?.address) return;
     try {
-      const report = await api.report(query || String(result?.address));
+      const t = await ensureSession();
+      const report = await api.report(query || String(result?.address), t);
       await Share.share({ message: JSON.stringify(report, null, 2), title: report.title });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Report failed");
@@ -291,11 +297,23 @@ export default function App() {
             <Text style={styles.cardTitle}>Watchlist and optional alerts</Text>
             {error ? <Text style={styles.error}>{error}</Text> : null}
             {watch.length > 0 ? <Text style={styles.note}>{watch.length} saved watch item(s)</Text> : null}
-            <Text style={styles.note}>Basic tracing needs no account. Saving a watch creates an optional tenant token stored on device.</Text>
+            <Text style={styles.note}>Basic tracing stays free. Watchlists, saved cases, alerts, and reports need a professional license purchased at https://quickprompt.solutions/tracer. This app does not open Stripe checkout.</Text>
             {!token ? (
-              <Pressable style={styles.secondary} onPress={() => ensureSession().then(() => refreshPrivate())}>
-                <Text style={styles.secondaryText}>Create optional local account</Text>
-              </Pressable>
+              <View>
+                <TextInput
+                  value={licenseKey}
+                  onChangeText={setLicenseKey}
+                  placeholder="Professional license key"
+                  placeholderTextColor={colors.muted}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  style={styles.input}
+                  accessibilityLabel="Professional license key"
+                />
+                <Pressable style={styles.secondary} onPress={() => ensureSession().then(() => refreshPrivate()).catch((err) => setError(err instanceof Error ? err.message : "License rejected"))}>
+                  <Text style={styles.secondaryText}>Activate professional license</Text>
+                </Pressable>
+              </View>
             ) : null}
             <Pressable
               style={styles.primary}
@@ -358,7 +376,7 @@ export default function App() {
             <Text style={styles.note}>Privacy policy: https://quickprompt.solutions/privacy</Text>
             <Text style={styles.note}>Account deletion is available in-app and on the website.</Text>
             <Text style={styles.note}>
-              Paid professional features, if enabled later, will use Apple In-App Purchase and Google Play Billing. Web Stripe checkout is not used inside this app.
+              Professional features use a license key from https://quickprompt.solutions/tracer. This app does not embed Stripe checkout. Apple In-App Purchase and Google Play Billing stay off until store products exist.
             </Text>
             <Pressable
               style={styles.secondary}
