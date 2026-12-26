@@ -1,0 +1,46 @@
+{
+  "expo": {
+    "name": "QPS CRA Crypto Tracer",
+    "slug": "qps-cra-crypto-tracer",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "scheme": "qpstracer",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "solutions.quickprompt.cratracer",
+      "infoPlist": {
+        "NSCameraUsageDescription": "Camera access is used only to scan public wallet addresses and transaction hashes.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "solutions.quickprompt.cratracer",
+      "permissions": ["CAMERA"],
+      "adaptiveIcon": {
+        "backgroundColor": "#0B1020",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow QPS CRA Crypto Tracer to scan public wallet QR codes."
+        }
+      ],
+      "expo-secure-store",
+      "expo-sharing"
+    ],
+    "extra": {
+      "apiBaseHint": "Set EXPO_PUBLIC_API_BASE to the authorized tracer API. Provider keys and Neo4j stay on the server."
+    }
+  }
+}
