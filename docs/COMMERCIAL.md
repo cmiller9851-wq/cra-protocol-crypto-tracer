@@ -21,4 +21,4 @@ This app is public-chain analysis. It is not a wallet, exchange, or custodial se
 | Professional investigations (saved cases, reports, watchlists) | Implemented as optional tenant features, currently unlocked without IAP |
 | Enterprise licensing / API | Documented against existing QPS quote/API channels; not sold in-app |
 
-IAP is **not** activated. Turning professional features into paid unlocks requires owner approval, App Store Connect / Play Console products, and store billing SDKs. Until then the mobile app does not present Stripe checkout.
+IAP is **not** activated. Owner approval to proceed was recorded on 2026-12-25. Turning professional features into paid unlocks still requires App Store Connect / Play Console products and store billing SDKs. Until then the mobile app does not present Stripe checkout.

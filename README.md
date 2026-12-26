@@ -73,8 +73,8 @@ npm ci
 npx expo start
 ```
 
-Set `EXPO_PUBLIC_API_BASE` to the authorized tracer API. The mobile client never receives Neo4j credentials.
+Set `EXPO_PUBLIC_API_BASE` to the authorized tracer API. The production host is `https://tracer-api.quickprompt.solutions`. The mobile client never receives Neo4j credentials.
 
-See `docs/DEPLOY.md`, `docs/STORE.md`, `docs/PRIVACY.md`, and `docs/ROLLBACK.md`. Production deployment and store submission require owner approval.
+See `docs/DEPLOY.md`, `docs/STORE.md`, `docs/PRIVACY.md`, and `docs/ROLLBACK.md`. Store submission still requires Expo, Apple, and Google Play credentials.
 
 

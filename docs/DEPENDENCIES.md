@@ -28,3 +28,7 @@ See `mobile/package-lock.json` for exact resolved versions. Direct dependencies:
 - react-native-web / react-dom (web verification)
 
 No Stripe SDK, no wallet SDK, no Neo4j driver in the mobile client.
+
+## Production Worker (`workers/qps-cra-tracer`)
+
+The production API is a Cloudflare Worker with a D1 binding. It uses the Workers runtime `fetch` and Web Crypto APIs only. No extra npm runtime dependencies are required to serve the tracer API.

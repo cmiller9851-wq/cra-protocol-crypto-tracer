@@ -396,7 +396,7 @@ def create_app(core=None):
                 "Payment card data",
             ],
             "account_deletion": "DELETE /api/v1/account with the tenant token",
-            "website_deletion": "https://quickprompt.solutions/privacy",
+            "website_deletion": "https://tracer-api.quickprompt.solutions/delete-account",
             "contact": "info@quickprompt.solutions",
         }), 200
 
@@ -413,7 +413,7 @@ def create_app(core=None):
             ),
             "qps_web_plans": "https://quickprompt.solutions/plans",
             "iap_enabled": False,
-            "note": "Store billing is not activated in this build pending owner approval.",
+            "note": "Store billing stays off until App Store Connect and Play Console products exist.",
         }), 200
 
     return app
