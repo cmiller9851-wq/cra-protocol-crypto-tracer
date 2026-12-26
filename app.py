@@ -257,14 +257,38 @@ def create_app(core=None):
             return jsonify({"error": "Mixer analysis failed",
                             "details": type(exc).__name__}), 500
 
+    @app.route("/api/v1/licenses/claim", methods=["POST"])
+    def claim_license():
+        body = request.get_json(silent=True) or {}
+        session_id = str(body.get("session_id") or "")
+        if not session_id.startswith("cs_"):
+            return _error("A checkout session id is required", 400)
+        claimed = store.claim_license(session_id)
+        if not claimed:
+            return jsonify({"status": "pending", "error": "Payment confirmation is still pending"}), 409
+        if claimed.get("status") == "already_claimed":
+            return _error("This license was already claimed. Use the key you saved.", 409)
+        return jsonify({
+            "status": "claimed",
+            "license_key": claimed["license_key"],
+            "note": "Save this license key. It is shown once. Basic tracing stays free without it.",
+        }), 200
+
     @app.route("/api/v1/session", methods=["POST"])
     def create_session():
         body = request.get_json(silent=True) or {}
-        created = store.create_tenant(label=str(body.get("label") or "device"))
+        license_id = store.redeem_license(str(body.get("license_key") or ""))
+        if not license_id:
+            return _error(
+                "A paid professional license is required for watchlists, saved cases, alerts, and reports",
+                402,
+                checkout="https://quickprompt.solutions/tracer",
+            )
+        created = store.create_tenant(label=str(body.get("label") or "device"), license_id=license_id)
         return jsonify({
             "tenant_id": created["tenant_id"],
             "token": created["token"],
-            "note": "Optional account for watchlists and saved investigations. Basic tracing needs no registration.",
+            "note": "Professional license accepted. Basic tracing needs no registration.",
         }), 201
 
     @app.route("/api/v1/account", methods=["DELETE"])
@@ -348,6 +372,9 @@ def create_app(core=None):
 
     @app.route("/api/v1/reports", methods=["POST"])
     def reports():
+        tenant_id, err = _require_tenant()
+        if err:
+            return err
         body = request.get_json(silent=True) or {}
         query = str(body.get("query") or "")
         try:
@@ -404,16 +431,17 @@ def create_app(core=None):
     def commercial():
         return jsonify({
             "basic_tracing": "free_without_registration",
-            "professional_investigations": "planned_store_iap",
+            "professional_investigations": "paid_web_license",
+            "professional_checkout": "https://quickprompt.solutions/tracer",
             "enterprise_api": "existing_qps_governed_api_and_quotes",
             "mobile_billing": (
-                "Paid digital features in the iOS/Android apps must use Apple "
-                "In-App Purchase and Google Play Billing. Web Stripe checkout is "
-                "not reused inside the mobile client."
+                "The mobile app accepts a license key purchased on the website. "
+                "It does not embed Stripe checkout. Apple In-App Purchase and "
+                "Google Play Billing stay off until store products exist."
             ),
-            "qps_web_plans": "https://quickprompt.solutions/plans",
+            "qps_web_plans": "https://quickprompt.solutions/tracer",
             "iap_enabled": False,
-            "note": "Store billing stays off until App Store Connect and Play Console products exist.",
+            "note": "Website checkout issues a professional license. Store billing stays off.",
         }), 200
 
     return app

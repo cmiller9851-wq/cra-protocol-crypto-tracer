@@ -66,8 +66,22 @@ def init_db() -> None:
                     created_at TEXT NOT NULL,
                     FOREIGN KEY(tenant_id) REFERENCES tenants(tenant_id) ON DELETE CASCADE
                 );
+                CREATE TABLE IF NOT EXISTS licenses (
+                    license_id TEXT PRIMARY KEY,
+                    license_hash TEXT NOT NULL UNIQUE,
+                    license_plain TEXT,
+                    checkout_session_id TEXT UNIQUE,
+                    subscription_id TEXT,
+                    offer_id TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    claimed INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL
+                );
                 """
             )
+            cols = {row[1] for row in conn.execute("PRAGMA table_info(tenants)")}
+            if "license_id" not in cols:
+                conn.execute("ALTER TABLE tenants ADD COLUMN license_id TEXT")
             conn.commit()
         finally:
             conn.close()
@@ -77,7 +91,70 @@ def _now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
-def create_tenant(label: Optional[str] = None) -> Dict[str, str]:
+def issue_license(offer_id: str = "cra_crypto_tracer_professional", checkout_session_id: Optional[str] = None) -> str:
+    """Create an active professional license and return the plaintext key once."""
+    init_db()
+    license_id = str(uuid.uuid4())
+    key = "qp_tracer_" + new_token()
+    with _LOCK:
+        conn = connect()
+        try:
+            conn.execute(
+                """INSERT INTO licenses(
+                    license_id, license_hash, license_plain, checkout_session_id,
+                    subscription_id, offer_id, status, claimed, created_at
+                ) VALUES (?,?,?,?,?,?,?,?,?)""",
+                (license_id, hash_token(key), key, checkout_session_id, None, offer_id, "active", 0, _now()),
+            )
+            conn.commit()
+        finally:
+            conn.close()
+    return key
+
+
+def redeem_license(license_key: Optional[str]) -> Optional[str]:
+    if not license_key:
+        return None
+    init_db()
+    digest = hash_token(license_key.strip())
+    conn = connect()
+    try:
+        row = conn.execute(
+            "SELECT license_id, license_hash, status FROM licenses WHERE license_hash = ?",
+            (digest,),
+        ).fetchone()
+        if row and tokens_match(license_key.strip(), row["license_hash"]) and row["status"] == "active":
+            return row["license_id"]
+        return None
+    finally:
+        conn.close()
+
+
+def claim_license(checkout_session_id: str) -> Optional[Dict[str, str]]:
+    init_db()
+    with _LOCK:
+        conn = connect()
+        try:
+            row = conn.execute(
+                "SELECT license_id, license_plain, claimed, status FROM licenses WHERE checkout_session_id = ?",
+                (checkout_session_id,),
+            ).fetchone()
+            if not row or row["status"] != "active":
+                return None
+            if row["claimed"] or not row["license_plain"]:
+                return {"status": "already_claimed"}
+            key = row["license_plain"]
+            conn.execute(
+                "UPDATE licenses SET claimed = 1, license_plain = NULL WHERE license_id = ?",
+                (row["license_id"],),
+            )
+            conn.commit()
+            return {"status": "claimed", "license_key": key}
+        finally:
+            conn.close()
+
+
+def create_tenant(label: Optional[str] = None, license_id: Optional[str] = None) -> Dict[str, str]:
     init_db()
     tenant_id = str(uuid.uuid4())
     token = new_token()
@@ -85,8 +162,8 @@ def create_tenant(label: Optional[str] = None) -> Dict[str, str]:
         conn = connect()
         try:
             conn.execute(
-                "INSERT INTO tenants(tenant_id, token_hash, created_at, label) VALUES (?,?,?,?)",
-                (tenant_id, hash_token(token), _now(), (label or "")[:80]),
+                "INSERT INTO tenants(tenant_id, token_hash, created_at, label, license_id) VALUES (?,?,?,?,?)",
+                (tenant_id, hash_token(token), _now(), (label or "")[:80], license_id),
             )
             conn.commit()
         finally:
@@ -102,10 +179,13 @@ def resolve_tenant(token: Optional[str]) -> Optional[str]:
     conn = connect()
     try:
         row = conn.execute(
-            "SELECT tenant_id, token_hash FROM tenants WHERE token_hash = ?",
+            """SELECT tenants.tenant_id, tenants.token_hash, licenses.status
+               FROM tenants
+               LEFT JOIN licenses ON licenses.license_id = tenants.license_id
+               WHERE tenants.token_hash = ?""",
             (digest,),
         ).fetchone()
-        if row and tokens_match(token, row["token_hash"]):
+        if row and tokens_match(token, row["token_hash"]) and row["status"] == "active":
             return row["tenant_id"]
         return None
     finally:

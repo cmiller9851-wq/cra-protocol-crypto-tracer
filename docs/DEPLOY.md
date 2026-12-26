@@ -8,7 +8,9 @@ Owner approval for production deployment was recorded on 2026-12-25. Atlas at `h
 - HTTPS host: `https://tracer-api.quickprompt.solutions`
 - workers.dev: `https://qps-cra-tracer.swervincurvin.workers.dev`
 - D1: `qp-cra-tracer` (`9df4f869-3ba7-45c5-b3fe-b912e8f7c5ec`)
-- Secret: `TOKEN_PEPPER` (Worker secret, never commit)
+- Secrets: `TOKEN_PEPPER` and `STRIPE_WEBHOOK_SECRET` (Worker secrets, never commit)
+- Paid license webhook: `POST /api/v1/stripe/webhook`
+- Product page: https://quickprompt.solutions/tracer
 - Source: `workers/qps-cra-tracer/`
 
 Health: `GET /healthz`

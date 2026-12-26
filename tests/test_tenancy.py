@@ -22,10 +22,18 @@ def client():
 
 
 def _auth(c):
-    r = c.post("/api/v1/session", json={"label": "tester"})
+    key = store.issue_license()
+    r = c.post("/api/v1/session", json={"label": "tester", "license_key": key})
     assert r.status_code == 201
     body = r.get_json()
     return {"Authorization": f"Bearer {body['token']}"}, body["tenant_id"]
+
+
+def test_professional_session_requires_license():
+    c = client()
+    denied = c.post("/api/v1/session", json={"label": "tester"})
+    assert denied.status_code == 402
+    assert c.post("/api/v1/reports", json={"query": "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa"}).status_code == 401
 
 
 def test_basic_trace_needs_no_account():
