@@ -3,7 +3,8 @@
 Effective: 2026-12-25  
 Operator: QuickPrompt Solutions LLC  
 Contact: info@quickprompt.solutions  
-Website policy: https://quickprompt.solutions/privacy
+Website policy: https://quickprompt.solutions/privacy  
+Tracer privacy page: https://tracer-api.quickprompt.solutions/privacy
 
 ## Scope
 
@@ -28,13 +29,13 @@ Camera access is used only to scan a QR code that contains a public address or t
 
 - Optional session tokens are stored with the platform secure store on device.
 - Cached investigation results stay on device until cleared.
-- Server-side watchlists and investigations are isolated by tenant id.
+- Server-side watchlists and investigations are isolated by tenant id in the production D1 database `qp-cra-tracer`.
 
 ## Deletion
 
 - In app: Settings → Delete account and local data
 - API: `DELETE /api/v1/account` with the tenant token
-- Website: https://quickprompt.solutions/privacy or email info@quickprompt.solutions
+- Website: https://tracer-api.quickprompt.solutions/delete-account or email info@quickprompt.solutions
 
 ## Third parties
 

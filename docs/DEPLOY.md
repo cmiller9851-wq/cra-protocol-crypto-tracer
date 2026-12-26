@@ -1,10 +1,24 @@
 # Deployment instructions
 
-Production deployment requires explicit owner approval. This document is the procedure, not an authorization to deploy.
+Owner approval for production deployment was recorded on 2026-12-25. Atlas at `https://api.quickprompt.solutions` remains the governance API and is not overwritten by the tracer.
 
-## Backend (tracer API)
+## Production tracer API
 
-The live QPS Atlas API (`https://api.quickprompt.solutions`) does not currently expose tracer routes. Deploy this Flask app as a separate authorized service.
+- Worker: `qps-cra-tracer`
+- HTTPS host: `https://tracer-api.quickprompt.solutions`
+- workers.dev: `https://qps-cra-tracer.swervincurvin.workers.dev`
+- D1: `qp-cra-tracer` (`9df4f869-3ba7-45c5-b3fe-b912e8f7c5ec`)
+- Secret: `TOKEN_PEPPER` (Worker secret, never commit)
+- Source: `workers/qps-cra-tracer/`
+
+Health: `GET /healthz`
+
+Privacy: `https://tracer-api.quickprompt.solutions/privacy`  
+Account deletion: `https://tracer-api.quickprompt.solutions/delete-account`
+
+Do not set `SEED_DEMO_DATA=true`. Do not expose Neo4j ports publicly.
+
+## Local Flask backend
 
 ```bash
 python3 -m venv .venv
@@ -22,22 +36,18 @@ export TRACER_DATA_DIR=/var/lib/qps-tracer
 python app.py
 ```
 
-Put TLS termination in front of the app (HTTPS only). Do not expose Neo4j ports publicly. Do not set `SEED_DEMO_DATA=true` in production.
-
-Health: `GET /healthz`
-
 ## Mobile client
 
 ```bash
 cd mobile
 npm ci
-export EXPO_PUBLIC_API_BASE=https://<authorized-tracer-host>
+export EXPO_PUBLIC_API_BASE=https://tracer-api.quickprompt.solutions
 npx expo start
 ```
 
 The client contains no Neo4j URI, password, or paid provider keys.
 
-## Store builds (after approval)
+## Store builds
 
 ```bash
 cd mobile
@@ -46,7 +56,7 @@ npx eas-cli build --platform ios --profile production
 npx eas-cli build --platform android --profile production
 ```
 
-iOS TestFlight and Play internal testing uploads also require owner approval. Do not submit from CI without that approval.
+This environment is not logged into Expo, Apple, or Google Play. iOS TestFlight and Play internal testing uploads still require those credentials. Do not submit from CI without them.
 
 ## CI
 

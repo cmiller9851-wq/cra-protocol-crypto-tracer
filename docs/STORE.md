@@ -1,13 +1,14 @@
 # Store listing draft (not submitted)
 
-Submission requires explicit owner approval, Apple Developer and Google Play accounts, and signing credentials. None of those are present in this environment.
+Owner approval to proceed was recorded on 2026-12-25. Apple Developer, Google Play, Expo, and signing credentials are still absent from this environment, so store submission cannot be completed here.
 
 ## Shared
 
 - Name: QPS CRA Crypto Tracer
 - Short description: Trace public Bitcoin and Ethereum addresses and transactions. No wallet, no custody, no signing.
 - Category: Utilities / Finance reference (investigation aid)
-- Privacy policy URL: https://quickprompt.solutions/privacy (tracer-specific notice in `docs/PRIVACY.md`; publish a dedicated URL before submission)
+- Privacy policy URL: https://tracer-api.quickprompt.solutions/privacy
+- Account deletion URL: https://tracer-api.quickprompt.solutions/delete-account
 - Support: info@quickprompt.solutions
 - Age: 17+ recommended because blockchain investigation content can reference illicit-finance heuristics
 - Account deletion: in-app Settings and website

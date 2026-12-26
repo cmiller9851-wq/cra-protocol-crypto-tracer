@@ -40,7 +40,7 @@
       "expo-sharing"
     ],
     "extra": {
-      "apiBaseHint": "Set EXPO_PUBLIC_API_BASE to the authorized tracer API. Provider keys and Neo4j stay on the server."
+      "apiBaseHint": "Production API: https://tracer-api.quickprompt.solutions. Provider keys and Neo4j stay on the server."
     }
   }
 }

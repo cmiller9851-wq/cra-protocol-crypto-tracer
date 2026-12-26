@@ -1,0 +1,23 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "qps-cra-tracer",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-25",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": true },
+    "traces": { "enabled": true }
+  },
+  "vars": {
+    "RATE_LIMIT_PER_MINUTE": "60",
+    "CORS_ALLOW_ORIGIN": "*"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "qp-cra-tracer",
+      "database_id": "9df4f869-3ba7-45c5-b3fe-b912e8f7c5ec"
+    }
+  ]
+}
