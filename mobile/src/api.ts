@@ -43,10 +43,15 @@ export const api = {
   trace: (q: string) => request<any>(`/api/v1/trace_graph?start_address=${encodeURIComponent(q)}`),
   mixer: (address: string, mixer: string) =>
     request<any>(`/api/v1/analyze_mixer?source_address=${encodeURIComponent(address)}&mixer_name=${encodeURIComponent(mixer)}`),
-  report: (query: string) => request<any>("/api/v1/reports", { method: "POST", body: JSON.stringify({ query }) }),
+  report: (query: string, token: string) =>
+    request<any>("/api/v1/reports", { method: "POST", body: JSON.stringify({ query }) }, token),
   privacy: () => request<any>("/api/v1/privacy"),
   commercial: () => request<any>("/api/v1/commercial"),
-  createSession: () => request<{ tenant_id: string; token: string }>("/api/v1/session", { method: "POST", body: JSON.stringify({ label: "mobile" }) }),
+  createSession: (licenseKey: string) =>
+    request<{ tenant_id: string; token: string }>("/api/v1/session", {
+      method: "POST",
+      body: JSON.stringify({ label: "mobile", license_key: licenseKey }),
+    }),
   deleteAccount: (token: string) => request<any>("/api/v1/account", { method: "DELETE" }, token),
   watchlist: (token: string) => request<{ items: any[] }>("/api/v1/watchlist", {}, token),
   addWatch: (token: string, address: string) =>
