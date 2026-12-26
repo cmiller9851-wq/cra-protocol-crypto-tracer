@@ -1,6 +1,11 @@
 # Backend unification plan
 
-Status: accepted on December 26, 2026. No rebuild. No migration. No deploy.
+Status: accepted December 26, 2026; migration started December 26, 2026 on
+owner direction. Steps 2–3 (compatibility map, read-only contract checks)
+are in `docs/COMPATIBILITY_MAP.md`, `docs/compatibility-map.json`, and
+`scripts/contract_check.py`. Step 4 (read-only Atlas adapter routes under
+`/api/tracer`) is implemented on Atlas separately. No rebuild, no client
+rebind, no data move, old hosts unchanged.
 
 Checked December 26, 2026 against repository `main` at `603cdbfa7b81ca5dbf4fdfd68b5cd08b89ebd766` and the live hosts named below. This document is a map and a later sequence. It does not change a running service.
 
