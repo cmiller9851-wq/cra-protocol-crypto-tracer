@@ -1047,85 +1047,71 @@ async function readBody(request) {
   return readJson(request);
 }
 
-function workspacePage({ query = "", resultHtml = "", error = "", quote = null, authorization = null } = {}) {
-  let quoteHtml = "";
-  if (authorization) {
-    const offer = authorization.offer;
-    quoteHtml = `<section class="card" id="authorization"><h2>Authorization recorded</h2>
-      <p>Status: authorized, pending settlement. This is not a completed payment.</p>
-      <p>${escapeHtml(offer.name)}: ${escapeHtml(offer.display_price)}. ${escapeHtml(offer.billing_disclosure)}</p>
-      <p>${escapeHtml(CREATOR_PAY_RIGHTS)}</p>
-      <p>No checkout is opened from this workspace.</p></section>`;
-  } else if (quote) {
-    const offer = quote.offer;
-    quoteHtml = `<section class="card" id="quote"><h2>Review before authorization</h2>
-      <p><strong>${escapeHtml(offer.name)}</strong></p>
-      <p>${escapeHtml(offer.display_price)}</p>
-      <p>${escapeHtml(offer.billing_disclosure)}</p>
-      <p>${escapeHtml(offer.fee_disclosure)}</p>
-      <p>${escapeHtml(offer.attribution)}</p>
-      <p>Quote ${escapeHtml(quote.quote_id)} expires at ${escapeHtml(quote.expires_at)}.</p>
-      <form method="post" action="/api/v1/creator-pay/authorize">
-        <input type="hidden" name="quote_id" value="${escapeHtml(quote.quote_id)}">
-        <label><input type="checkbox" name="consent" value="yes" required> I have reviewed the price, renewal terms, seller, and fees, and I authorize this checkout.</label>
-        <p><button type="submit">Authorize checkout</button></p>
-      </form></section>`;
-  }
-  const errorHtml = error ? `<p role="alert">${escapeHtml(error)}</p>` : "";
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trace and Creator Pay</title>
-<style>
-body{font-family:Georgia,serif;background:#0b1020;color:#e8edf7;margin:0;padding:24px;line-height:1.5}
-main{max-width:920px;margin:0 auto} a{color:#f4bc4f} input,button{font:inherit;padding:8px 10px;box-sizing:border-box;max-width:100%}
-input[type=text],input:not([type]){width:100%} button{background:#f4bc4f;border:0;color:#1a1204;cursor:pointer}
-.card{background:#151b2e;padding:16px;border-radius:12px;margin:16px 0} pre{white-space:pre-wrap;word-break:break-word}
-</style></head><body><main>
-<p><a href="/">Trace and Creator Pay</a> · <a href="/privacy">Privacy</a> · <a href="/delete-account">Delete account</a></p>
-<h1>Trace and Creator Pay</h1>
-<p>Free public-chain tracing. This workspace does not ask for a seed phrase or private key, does not sign transactions, and does not take custody.</p>
-${errorHtml}
-<section class="card"><h2>Basic tracing</h2><p>$0.00</p>
-<p>Look up a public Bitcoin or Ethereum address or transaction hash. No account required.</p>
-<form method="get" action="/"><label>Public address or transaction hash<br>
-<input name="q" value="${escapeHtml(query)}" autocomplete="off" spellcheck="false"></label>
-<p><button type="submit">Trace</button></p></form>${resultHtml}</section>
-<section class="card"><h2>Fees and rights</h2>
-<p>${escapeHtml(CREATOR_PAY_RIGHTS)}</p>
-<p>Creator Pay legal review is not complete. Paid authorization stays closed.</p></section>
-${quoteHtml}
-</main></body></html>`;
+const DESK_CSS = `body{margin:0;background:#070b14;color:#f4efe4;font-family:Avenir Next,Segoe UI,sans-serif;line-height:1.5}a{color:#e4b44a;overflow-wrap:anywhere}main{max-width:1080px;margin:0 auto;padding:28px 20px 64px}.mast{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid #2a3650;padding-bottom:16px}.mark{font-family:Palatino,Georgia,serif;letter-spacing:.18em;font-size:.78rem;color:#e4b44a}.credit,.note,.lede{color:#b7c0d0}h1,h2,h3{font-family:Palatino,Georgia,serif;font-weight:500;overflow-wrap:anywhere}h1{font-size:clamp(2.2rem,5vw,4rem)}.desk{display:grid;gap:16px;margin-top:28px}@media(min-width:860px){.desk{grid-template-columns:1.15fr .85fr}}.card{background:#10182a;border:1px solid #2a3650;padding:18px}.kicker{color:#e4b44a;letter-spacing:.14em;font-size:.72rem;text-transform:uppercase}.price{font-family:Palatino,Georgia,serif;font-size:2rem}input{width:100%;font:inherit;padding:12px;background:#070b14;color:#f4efe4;border:1px solid #2a3650}button{font:inherit;background:#e4b44a;color:#1a1204;border:0;padding:10px 16px}.gates{list-style:none;padding:0}.gates li{display:flex;justify-content:space-between;border-top:1px solid #2a3650;padding:8px 0}.closed,.error{color:#ffb4a8}.seal{display:flex;flex-wrap:wrap;gap:8px}.seal span,.fact{border:1px solid #2a3650;padding:8px}.facts{display:grid;gap:10px}@media(min-width:700px){.facts{grid-template-columns:repeat(3,1fr)}}.trail-wrap{overflow-x:auto}.trail{width:100%;min-width:720px;border-collapse:collapse}.trail td,.trail th{border-top:1px solid #2a3650;padding:8px;text-align:left;word-break:break-all}.trail td.amount{white-space:nowrap;word-break:normal}pre{white-space:pre-wrap;word-break:break-word}`;
+
+function deskShell(title, body) {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)}</title><style>${DESK_CSS}</style></head><body><main>
+<header class="mast"><div><div class="mark">QUICKPROMPT</div><p class="credit">CRA Protocol crypto tracer. Built and directed by Cory Michael Miller.</p></div>
+<nav><a href="/">Trace desk</a> · <a href="/privacy">Privacy</a> · <a href="/delete-account">Delete account</a></nav></header>
+${body}</main></body></html>`;
 }
 
-function quotePage({ quote = null, authorization = null, error = "" } = {}) {
-  const errorHtml = error ? `<p role="alert">${escapeHtml(error)}</p>` : "";
-  let body = "<h1>Creator Pay</h1>";
-  if (authorization) {
-    const offer = authorization.offer;
-    body = `<h1>Authorization recorded</h1><div class="card">
-      <p>Status: authorized, pending settlement. This is not a completed payment.</p>
-      <p>${escapeHtml(offer.name)}: ${escapeHtml(offer.display_price)}. ${escapeHtml(offer.billing_disclosure)}</p>
-      <p>${escapeHtml(CREATOR_PAY_RIGHTS)}</p>
-      <p>No checkout is opened from this workspace.</p></div>`;
-  } else if (quote) {
-    const offer = quote.offer;
-    body = `<h1>Review before authorization</h1><div class="card">
-      <p><strong>${escapeHtml(offer.name)}</strong></p>
-      <p>${escapeHtml(offer.display_price)}</p>
-      <p>${escapeHtml(offer.billing_disclosure)}</p>
-      <p>${escapeHtml(offer.fee_disclosure)}</p>
-      <p>${escapeHtml(offer.attribution)}</p>
-      <p>Quote ${escapeHtml(quote.quote_id)} expires at ${escapeHtml(quote.expires_at)}.</p>
-      <form method="post" action="/api/v1/creator-pay/authorize">
-        <input type="hidden" name="quote_id" value="${escapeHtml(quote.quote_id)}">
-        <label><input type="checkbox" name="consent" value="yes" required> I have reviewed the price, renewal terms, seller, and fees, and I authorize this checkout.</label>
-        <p><button type="submit">Authorize checkout</button></p>
-      </form></div>`;
+function rightsCard() {
+  return `<section class="card"><p class="kicker">Earn</p><h2>Creator Pay</h2>
+<p>This is the way a creation is bought, licensed, or rewarded. The price, your share, and the QuickPrompt fee appear before anyone pays.</p>
+<p>${escapeHtml(CREATOR_PAY_RIGHTS)}</p>
+<p>Creator Pay is not open yet. No receipt has been issued.</p></section>`;
+}
+
+function evidenceHtml(payload, origin = "") {
+  const address = typeof payload.address === "string" ? payload.address : (payload.address && payload.address.hash) || payload.query || "";
+  const balance = payload.balance || {};
+  const balanceLabel = balance.btc != null ? `${balance.btc} BTC` : balance.eth != null ? `${balance.eth} ETH` : (balance.confirmed != null ? String(balance.confirmed) : "Not reported");
+  const sources = Array.isArray(payload.sources) ? payload.sources.map((item) => item && item.name).filter(Boolean).join(", ") : "";
+  const rows = [];
+  for (const tx of (payload.transactions || []).slice(0, 8)) {
+    const transfers = Array.isArray(tx.transfers) && tx.transfers.length ? tx.transfers.slice(0, 3) : [{ from: tx.from, to: tx.to, satoshis: null }];
+    for (const transfer of transfers) {
+      const amount = transfer.satoshis != null ? `${(Number(transfer.satoshis) / 1e8).toFixed(8)} BTC` : (tx.value_wei != null ? `${(Number(tx.value_wei) / 1e18).toFixed(8)} ETH` : "Observed");
+      const link = (value) => value ? `<a href="/?q=${encodeURIComponent(value)}">${escapeHtml(value)}</a>` : "—";
+      rows.push(`<tr><td>${link(transfer.from)}</td><td>${link(transfer.to)}</td><td class="amount">${escapeHtml(amount)}</td><td>${link(tx.txid)}</td></tr>`);
+      if (rows.length >= 8) break;
+    }
+    if (rows.length >= 8) break;
   }
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Creator Pay review</title>
-<style>body{font-family:Georgia,serif;background:#0b1020;color:#e8edf7;margin:0;padding:24px;line-height:1.5}main{max-width:760px;margin:0 auto}a{color:#f4bc4f}button{font:inherit;background:#f4bc4f;border:0;padding:8px 12px}.card{background:#151b2e;padding:16px;border-radius:12px}</style>
-</head><body><main><p><a href="/">Trace and Creator Pay</a></p>${errorHtml}${body}</main></body></html>`;
+  const trail = rows.length
+    ? `<div class="trail-wrap"><table class="trail"><thead><tr><th>From</th><th>To</th><th>Observed amount</th><th>Transaction</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`
+    : `<p class="note">No recent transfers were returned for this query.</p>`;
+  const sharePath = address ? `/?q=${encodeURIComponent(address)}` : "/";
+  const share = origin ? `${origin.replace(/\/$/, "")}${sharePath}` : sharePath;
+  return `<section class="card" id="evidence"><p class="kicker">Created</p><h2>${escapeHtml(address)}</h2>
+<p class="kicker">Share</p><p><a href="${escapeHtml(share)}">${escapeHtml(share)}</a></p>
+<div class="seal"><span>${payload.demo_data === false ? "LIVE PUBLIC CHAIN" : "UNCONFIRMED SOURCE"}</span><span>${payload.ownership_inferred === true ? "OWNERSHIP INFERRED" : "OWNERSHIP NOT INFERRED"}</span><span>${escapeHtml(payload.chain || "public chain")}</span></div>
+<div class="facts"><div class="fact"><span class="note">Observed balance</span><b>${escapeHtml(balanceLabel)}</b></div><div class="fact"><span class="note">Sources</span><b>${escapeHtml(sources || "Public provider")}</b></div><div class="fact"><span class="note">Observed at</span><b>${escapeHtml(payload.observed_at || "This lookup")}</b></div></div>
+<p>${escapeHtml(payload.intelligence_note || "An address is not proof of ownership.")}</p>
+<h3>Observed trail</h3><p class="note">Each address opens a new trace. The trail records what the chain showed. It does not name a person.</p>${trail}
+<details><summary>Full evidence record</summary><pre>${escapeHtml(JSON.stringify(payload, null, 2))}</pre></details></section>`;
+}
+
+function workspacePage({ query = "", resultHtml = "", error = "", quote = null, authorization = null } = {}) {
+  const errorHtml = error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : "";
+  const closed = (quote || authorization) ? `<p class="error" role="alert">Creator Pay legal review is not complete. Paid authorization stays closed.</p>` : "";
+  return deskShell("QuickPrompt trace desk", `
+<p class="kicker">QuickPrompt</p>
+<h1>Create. Share. Earn.</h1>
+<p class="lede">Create a public trace. Share the link. Earn when someone buys or licenses it. The account, the feed, and this trace stay free. No subscription is sold.</p>
+${errorHtml}
+<div class="desk"><section class="card"><p class="kicker">Create</p><h2>Public trace</h2><p class="price">Free</p>
+<form method="get" action="/"><label>Public Bitcoin or Ethereum address or transaction<br>
+<input name="q" value="${escapeHtml(query)}" autocomplete="off" spellcheck="false"></label>
+<p><button type="submit">Create</button></p></form></section>
+${rightsCard()}</div>
+${resultHtml}${closed}`);
+}
+
+function quotePage({ error = "" } = {}) {
+  const errorHtml = error ? `<p class="error" role="alert">${escapeHtml(error)}</p>` : "";
+  return deskShell("Creator Pay", `${errorHtml}<h1>Creator Pay</h1>${rightsCard()}`);
 }
 
 function quotePayload(row) {
@@ -1204,7 +1190,7 @@ async function handle(request, env) {
       payload.query = normalized;
       return html(workspacePage({
         query,
-        resultHtml: `<pre>${escapeHtml(JSON.stringify(payload, null, 2))}</pre>`,
+        resultHtml: evidenceHtml(payload, url.origin),
       }));
     } catch (err) {
       const message = err instanceof QueryRejected || err instanceof ChainClientError ? err.message : "Search failed";
@@ -1242,6 +1228,8 @@ async function handle(request, env) {
       <p>Effective 2026-12-25. Operator: QuickPrompt Solutions LLC. Contact: <a href="mailto:info@quickprompt.solutions">info@quickprompt.solutions</a>.</p>
       <div class="card">
         <p>This service analyzes public Bitcoin and Ethereum data only. It does not custody funds, collect seed phrases or private keys, or sign transactions.</p>
+        <p>${escapeHtml(CREATOR_PAY_RIGHTS)}</p>
+        <p>Creator Pay legal review is not complete. This page does not collect card data.</p>
         <p>Optional watchlists and saved investigations use a tenant token. You can delete that account in the app, on the <a href="/delete-account">account deletion page</a>, or by emailing support.</p>
         <p>Public-chain lookups contact independent providers. Those providers receive the queried public address or transaction hash.</p>
       </div>`));

@@ -112,7 +112,7 @@ def create_app(core=None):
         except Exception:  # noqa: BLE001
             LOG.exception("workspace search failed")
             return _workspace(500, query=query, error="Search failed")
-        return _workspace(query=query, result_html=creator_pay.render_result(payload))
+        return _workspace(query=query, result_html=creator_pay.render_result(payload, request.url_root))
 
     @app.route("/privacy")
     def privacy_page():

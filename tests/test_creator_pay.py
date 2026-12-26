@@ -37,15 +37,20 @@ def test_workspace_is_public_and_free_trace_needs_no_consent():
     page = c.get("/")
     assert page.status_code == 200
     text = page.get_data(as_text=True)
-    assert "Trace and Creator Pay" in text
-    assert "Fees and rights" in text
+    assert "Create. Share. Earn." in text
+    assert "Cory Michael Miller" in text
     assert "does not hold funds or keys" in text
     assert "No subscription is sold" in text
+    assert "Creator Pay is not open yet" in text
     assert "buy.stripe.com" not in text
     assert "$49" not in text
     traced = c.get("/?q=1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa")
     assert traced.status_code == 200
-    assert "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" in traced.get_data(as_text=True)
+    traced_text = traced.get_data(as_text=True)
+    assert "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa" in traced_text
+    assert "Created" in traced_text
+    assert "Share" in traced_text
+    assert "OWNERSHIP NOT INFERRED" in traced_text
 
 
 def test_legal_package_is_not_ready():
@@ -93,3 +98,28 @@ def test_uncleared_markets_are_blocked():
     privacy = c.get("/privacy").get_data(as_text=True)
     assert "does not collect card data" in privacy
     assert "Review $49.00" not in privacy
+
+
+def test_agreed_royalties_conserve_the_gross_amount():
+    receipt = creator_pay.allocate_minor_units(
+        10000,
+        tax=800,
+        processing=300,
+        qps_fee=200,
+        weights={"origin": 7000, "remix": 3000},
+    )
+    assert receipt["creator_remainder"] == 8700
+    assert receipt["allocations"] == {"origin": 6090, "remix": 2610}
+    assert sum(receipt["allocations"].values()) + 800 + 300 + 200 == 10000
+    assert receipt["receipt"] is None
+    assert creator_pay.release_allowed({
+        "consent": True, "rights": True, "lineage": True,
+        "acceptance": True, "destination": True, "policy": True,
+    }) is True
+    assert creator_pay.release_allowed({"consent": True}) is False
+    try:
+        creator_pay.allocate_minor_units(100, 80, 30, 0, {"origin": 10000})
+        raised = False
+    except ValueError:
+        raised = True
+    assert raised is True

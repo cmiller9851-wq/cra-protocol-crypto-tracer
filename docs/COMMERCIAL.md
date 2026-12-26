@@ -21,7 +21,7 @@ This app is public-chain analysis. It is not a wallet, exchange, or custodial se
 | Professional investigations (saved cases, reports, watchlists, alerts) | Closed until a fee schedule and counsel review are evidenced. No subscription is sold in this workspace. |
 | Enterprise licensing / API | Documented against existing QPS quote/API channels; not sold in-app |
 
-Creator Pay on this workspace is a short fee and rights summary. QuickPrompt supplies software and intellectual property only. It does not hold funds or keys. A licensed processor or bank would pay creators directly and collect the QuickPrompt fee separately. That path is not contracted here. No subscription is sold, no checkout is opened, and no regulatory approval is claimed.
+The workspace surface is Create, Share, and Earn. Attribution, agreed royalty math, and settlement checks stay in the code. Creator Pay on this workspace is a short fee and rights summary. QuickPrompt supplies software and intellectual property only. It does not hold funds or keys. A licensed processor or bank would pay creators directly and collect the QuickPrompt fee separately. That path is not contracted here. No subscription is sold, no checkout is opened, and no regulatory approval is claimed.
 
 `CREATOR_PAY_LEGAL_READY` is false. The stated counsel package of 18 documents and 137 primary sources was not located in the repository, Drive, or mail, so those documents were not copied or treated as evidenced. Paid authorization stays closed until entity, fee schedule, counsel, provider contracts, and regional clearances are evidenced. Uncleared markets are refused before a quote can be created.
 
