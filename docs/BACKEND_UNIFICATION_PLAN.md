@@ -1,6 +1,6 @@
 # Backend unification plan
 
-Status: staged. No rebuild. No migration. No deploy.
+Status: accepted on December 26, 2026. No rebuild. No migration. No deploy.
 
 Checked December 26, 2026 against repository `main` at `603cdbfa7b81ca5dbf4fdfd68b5cd08b89ebd766` and the live hosts named below. This document is a map and a later sequence. It does not change a running service.
 
@@ -55,8 +55,8 @@ Steps 4 through 7 are not authorized by this document.
 - Opening Creator Pay routing
 - Setting `CREATOR_PAY_READY`, `CREATOR_PAY_LEGAL_READY`, or `RELEASE_READY` to true
 
-## Next approval
+## Acceptance
 
-Approve this staged map: the Apple app stays, the Grok integration stays, Atlas remains the later public API home, and no rebuild or migration starts yet.
+The owner accepted this map on December 26, 2026. The Apple app stays, the Grok integration stays, Atlas remains the later public API home, and no rebuild or migration starts yet.
 
-That approval accepts the plan. It does not authorize step 4 or any later step.
+That acceptance does not authorize step 2 or any later step. An adapter, a data move, a deploy, and any change to the Apple app or the Grok integration each need a separate approval.
