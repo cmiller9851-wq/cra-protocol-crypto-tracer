@@ -76,9 +76,9 @@ Checked December 26, 2026. No secret values were read. No files were changed on 
 | Live `GET /api/gateway/listen` | HTTP 404. |
 | Live `/health` | `gateway_configured: false`. |
 | Public `atlas/worker.js` on quickprompt-solutions `main` `603cdbf` | No `/api/gateway/listen` handler in that file. The wiring note is `docs/production/2026-12-19/secure-gateway-atlas-wiring-2026-12-19.md`. |
-| `client_sign.py` | Named in that wiring note. The file was not in the searched repository trees. |
-| Sovereign/Apex binding | No implementation found in the searched sets. `apex_gcu_wormhole_v4.py` is a manifest receipt script, not a gateway binding. |
-| Ledger database and the mentioned Python scripts | `CRA-SCT-Ledger` contains markdown, JSON, and Python files. No ledger `.db` or `.sqlite` file was in that tree. |
+| `client_sign.py` | Named in that wiring note as `secure-gateway-2026-12-19/client_sign.py`. The file was not in the searched repository trees or GitHub code search. |
+| Sovereign/Apex binding | No gateway-binding implementation found. `apex_gcu_wormhole_v4.py` fingerprints root JSON manifests and reports `APEX_NODE` and `WORMHOLE_KEY` by name and presence only. It performs no upload, settlement, or external call. |
+| Ledger database and the mentioned Python scripts | `CRA-SCT-Ledger` tree `1427060` contains markdown, JSON, and these Python files: `quantum_collossus.py`, `visualizer.py`, `scripts/validate_repo.py`, and `tests/test_validate_repo.py`. No ledger `.db` or `.sqlite` file was in that tree. |
 | `prod-grok-backend.json` | Named in the December 19 corpus note. No file with that name was found in the searched repositories. |
 | Expo scaffolding | `mobile/app.json` and `mobile/eas.json` exist in the tracer repository. No `.ipa`, `.apk`, or `.aab` production build was in that workspace. Store submission is still blocked on credentials. |
 | On-device files | Not available in this environment. |
