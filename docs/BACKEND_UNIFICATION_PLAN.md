@@ -60,3 +60,34 @@ Steps 4 through 7 are not authorized by this document.
 The owner accepted this map on December 26, 2026. The Apple app stays, the Grok integration stays, Atlas remains the later public API home, and no rebuild or migration starts yet.
 
 That acceptance does not authorize step 2 or any later step. An adapter, a data move, a deploy, and any change to the Apple app or the Grok integration each need a separate approval.
+
+## Later decision
+
+On December 26, 2026 the owner decided: keep the existing Apple app and the existing Grok integration, and unify later through the existing `POST /api/gateway/listen` route. This remains staged only.
+
+## Stage 0 — read-only locate and verify
+
+Checked December 26, 2026. No secret values were read. No files were changed on a device or in production.
+
+| Item | Result |
+| --- | --- |
+| Live `GET /api/gateway/status` | HTTP 200. `configured: false`. Endpoint named as `POST /api/gateway/listen`. |
+| Live `POST /api/gateway/listen` with an empty body | HTTP 503 `NOT_CONFIGURED`. The response names `GATEWAY_HMAC_SECRET`, `STRIPE_SECRET_KEY`, and pinned `STRIPE_ACCOUNT_ID`. |
+| Live `GET /api/gateway/listen` | HTTP 404. |
+| Live `/health` | `gateway_configured: false`. |
+| Public `atlas/worker.js` on quickprompt-solutions `main` `603cdbf` | No `/api/gateway/listen` handler in that file. The wiring note is `docs/production/2026-12-19/secure-gateway-atlas-wiring-2026-12-19.md`. |
+| `client_sign.py` | Named in that wiring note. The file was not in the searched repository trees. |
+| Sovereign/Apex binding | No implementation found in the searched sets. `apex_gcu_wormhole_v4.py` is a manifest receipt script, not a gateway binding. |
+| Ledger database and the mentioned Python scripts | `CRA-SCT-Ledger` contains markdown, JSON, and Python files. No ledger `.db` or `.sqlite` file was in that tree. |
+| `prod-grok-backend.json` | Named in the December 19 corpus note. No file with that name was found in the searched repositories. |
+| Expo scaffolding | `mobile/app.json` and `mobile/eas.json` exist in the tracer repository. No `.ipa`, `.apk`, or `.aab` production build was in that workspace. Store submission is still blocked on credentials. |
+| On-device files | Not available in this environment. |
+
+## Blockers still open
+
+- On-device files
+- `prod-grok-backend.json`
+- Gateway secrets, by name only: `GATEWAY_HMAC_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_ACCOUNT_ID`
+- Payout versus collection decision
+
+Stage 0 does not configure the gateway, enter a secret, rebuild an app, or migrate data.
