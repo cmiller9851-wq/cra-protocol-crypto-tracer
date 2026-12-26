@@ -80,6 +80,7 @@ Checked December 26, 2026. No secret values were read. No files were changed on 
 | Sovereign/Apex binding | No gateway-binding implementation found. `apex_gcu_wormhole_v4.py` fingerprints root JSON manifests and reports `APEX_NODE` and `WORMHOLE_KEY` by name and presence only. It performs no upload, settlement, or external call. |
 | Ledger database and the mentioned Python scripts | `CRA-SCT-Ledger` tree `1427060` contains markdown, JSON, and these Python files: `quantum_collossus.py`, `visualizer.py`, `scripts/validate_repo.py`, and `tests/test_validate_repo.py`. No ledger `.db` or `.sqlite` file was in that tree. |
 | `prod-grok-backend.json` | Named in the December 19 corpus note. No file with that name was found in the searched repositories. |
+| December 26 corpus uploads | Six archives are part of the owner corpus. Membership, hashes, and the cross-check are in `docs/corpus/CORPUS_REGISTER_2026-12-26.md`. Raw files stay out of this public repository. |
 | Expo scaffolding | `mobile/app.json` and `mobile/eas.json` exist in the tracer repository. No `.ipa`, `.apk`, or `.aab` production build was in that workspace. Store submission is still blocked on credentials. |
 | On-device files | Not available in this environment. |
 

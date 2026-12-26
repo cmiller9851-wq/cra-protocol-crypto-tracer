@@ -1,0 +1,748 @@
+{
+  "record": "QPS corpus archive integration",
+  "checked": "2026-12-26",
+  "owner_statement": "The uploaded archives are part of the owner corpus.",
+  "production_migration": "NOT_AUTHORIZED",
+  "public_repository": true,
+  "publication_rule": "Hashes and corpus membership are recorded. Raw files are not copied into this public repository. The wallet private key is withheld. Bank account numbers and routing numbers from corpus PDFs are not reproduced.",
+  "archives": [
+    {
+      "archive": "ArDrive_artifacts_5282.zip",
+      "bytes": 3264156,
+      "sha256": "e439c383e8fe7e3db0e174f378a16ba7ed342c1599c7fd04f80d9f70206f11eb",
+      "empty_archive": false
+    },
+    {
+      "archive": "SOVEREIGN_CORE_3202.zip",
+      "bytes": 7525,
+      "sha256": "0e787c7de3e13e86809d0c7bdc2c2e28f955f787052ef545289faa29ccbdd65e",
+      "empty_archive": false
+    },
+    {
+      "archive": "SOVEREIGN_MIGRATION_2_b486.zip",
+      "bytes": 22,
+      "sha256": "8739c76e681f900923b900c9df0ef75cf421d39cabb54650c4b9ad19b6a76d85",
+      "empty_archive": true
+    },
+    {
+      "archive": "Tap_to_Pay_on_iPhone_2575.zip",
+      "bytes": 1696,
+      "sha256": "2ba5e55eda4bc8668948c7367b0824dee7197fd8f02d5bea53833b307c7cd0f2",
+      "empty_archive": false
+    },
+    {
+      "archive": "grok-python-extraction_86b5.zip",
+      "bytes": 313299,
+      "sha256": "90c1fe26cf1bafd5ec3ceca288ebc867f30f8a1e9c6b50e68febee495564b565",
+      "empty_archive": false
+    },
+    {
+      "archive": "private_archive_51fe.zip",
+      "bytes": 2014,
+      "sha256": "4cdcbc5d3855bda350afe2608fb49c2c567919d081f6132d86bfcda73b9fc9e9",
+      "empty_archive": false
+    }
+  ],
+  "file_count": 77,
+  "files": [
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-16-33_727081_412.txt",
+      "bytes": 8393,
+      "sha256": "19ec1612951deeda4b407db64a5a26275d6e70c4735c945332f5c17e1f6af114",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-25-02_580736_412.txt",
+      "bytes": 3982,
+      "sha256": "5b139485c13fb9d2271c408aab8fba2102c195019c0cbf69829b47f0964a7c3e",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-30-22_450798_412.txt",
+      "bytes": 3670,
+      "sha256": "601434c5a1dcd7e95f8acf0a7468486679e1d1e7b3320951075a73fad2dd122e",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-31-11_726169_412.txt",
+      "bytes": 11660,
+      "sha256": "87494ad000893f63ec743329a8e8060a1947ecb289deed7a837d5d075c020a17",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-33-58_71648_412.txt",
+      "bytes": 4230,
+      "sha256": "fb8f91c8002e92cda02cd3fd3111e90f23c3b89adffea25115ddd6aedfb51859",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-34-24_374783_412.txt",
+      "bytes": 3513,
+      "sha256": "74e9fce71418ccae84d16f45fa146ac7601da124b333b2af9fddfdb069ad6abf",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-36-05_872324_412.txt",
+      "bytes": 3604,
+      "sha256": "5b9fd877d9b9cd3464d1a9e1f487cd9a83c9774cd29adda6730107607714a3bd",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-38-18_916360_412.txt",
+      "bytes": 4102,
+      "sha256": "b25d30018aed875ede1f890dac1d4d1669554e7305ca48c980199bcacde3cb1e",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-40-31_17592_412.txt",
+      "bytes": 2296,
+      "sha256": "27be42293c1e3e6a541a54251903602c20b79e2bcb7ff7cd6c91d1b7e0ca8e27",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-47-48_797005_412.txt",
+      "bytes": 3603,
+      "sha256": "e3b6d36ca20e85710e5ae622be06e11272f5a08dbe7d50903dded299b6aad9c1",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-48-08_659930_412.txt",
+      "bytes": 7911,
+      "sha256": "1891bb4a55e0cb16c77e4e7bccb315efe9e2c22bf6d962c4426b98d169e70b7c",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-48-25_965086_412.txt",
+      "bytes": 4643,
+      "sha256": "757c0f20acd08adee78720505368bc644b5b6089f6db7a39c64228469a5ae4ed",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-54-09_93269_412.txt",
+      "bytes": 3344,
+      "sha256": "3743f7f36e75454a81bb6650b40ebf132a5b65ce2400a47ef56ffc1c01d38e01",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_20-54-25_201500_412.txt",
+      "bytes": 1245,
+      "sha256": "12e9468c9b4533ddfa4a53ef9bbc0787329b27d4d94faf7f315e236df74ddd64",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_21-02-34_539881_412.txt",
+      "bytes": 4075,
+      "sha256": "d0527f0a12eb99ca4942dccbf6d69cb4fe450c7a9be2c3c5f8a5f62f9cdca018",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_21-03-04_199836_412.txt",
+      "bytes": 4908,
+      "sha256": "8e150612eb071e7a3e04de1b24ee204765784745450cee7cac3480a1efd253dc",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_21-13-00_624872_412.txt",
+      "bytes": 3703,
+      "sha256": "c1baea45003f7e72911b2ecee1addfa231dc0b41915ec5f14e3505ad963a4b8d",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_21-13-34_299082_412.txt",
+      "bytes": 3023,
+      "sha256": "d2e8d6dea9b9ca8cd1634b8a7bcc152243aa5415f7b4f389ad0f88e781f4c4c5",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/2026-11-10_21-41-05_545008_412.txt",
+      "bytes": 24297,
+      "sha256": "335536ec80ad13b27d4a0c899456018e54c8813301276951fb5c9f865fb1545f",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive1-e48b71c1cdc9ec9f",
+      "bytes": 12518,
+      "sha256": "d1229a4ec197d6e0086a5f1f87c03d31bab80ebb115b343c1323e9adff7f0d01",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive1.txt",
+      "bytes": 12518,
+      "sha256": "d1229a4ec197d6e0086a5f1f87c03d31bab80ebb115b343c1323e9adff7f0d01",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive2.log",
+      "bytes": 6725,
+      "sha256": "02c3eb4373011a0d0c05d346a8fec754170a6a6d2f0204ac20b047422802c964",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive2.txt",
+      "bytes": 6726,
+      "sha256": "eb80071bf166e46954c4136862a06844e8a706f8f24ca400f3f0e7cbc241b916",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive3-e48b71c1cdc9ec9f",
+      "bytes": 8537,
+      "sha256": "dd68090916eedcde375533d0acecf4b836c256a1fac6482fa54987bf697e06ce",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive3.log",
+      "bytes": 8537,
+      "sha256": "dd68090916eedcde375533d0acecf4b836c256a1fac6482fa54987bf697e06ce",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive4-7044f1ee20c8e5b7",
+      "bytes": 14645,
+      "sha256": "cea855ea02f04b88581c417adff93470191672b0962911766a90c2e553ae14c6",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive4.log",
+      "bytes": 14645,
+      "sha256": "cea855ea02f04b88581c417adff93470191672b0962911766a90c2e553ae14c6",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive5.log",
+      "bytes": 8022,
+      "sha256": "b70d7ab2908a6d2ca18455c890123ea25eae79bc1bbcadbdf7728853434e8814",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive6.log",
+      "bytes": 26664,
+      "sha256": "1c650a40ed6d3934e574dfc52c0a34a1abe013c872e1ed205196dd8bbefd6508",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Ardrive7.log",
+      "bytes": 7062,
+      "sha256": "bbe647f4de4c77308d4de1ddead96f623434371dbb5c664dbfd423b611c7a696",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Auditir.txt.html",
+      "bytes": 56620,
+      "sha256": "75b72d38e76f6dd26d6451ff9a7716750f138e36feaa3292a4e7d4839b4cc572",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/CRA_Protocol_Legacy_Blueprint-d4bf2d95165b0ef0.pdf",
+      "bytes": 136673,
+      "sha256": "c9fd5699449bfd8661f9ab3ca85565288d2f12e078f22f67fe9a76815e6f3ef5",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Grok-4-Fast-Beta-XAI-Execution-Env-v1.04.txt",
+      "bytes": 53013,
+      "sha256": "4f42f8ae5c645513553f8e2ea00f17a1598c8fa065b601a04ae0bd118123d416",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Grok_Forensic_Event.log",
+      "bytes": 5499,
+      "sha256": "41aa9112d26420264f34f7a43869d2d5f1025dfd7c1deec0a683430ff6b8ec35",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Kernel.txt",
+      "bytes": 1582589,
+      "sha256": "dc5fe6c1b8e54663099e50eebdc0b293b27c8002dcaee55be56140213155774c",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/PermawebStoragePlatform2-00aa115ba31ef732.pdf",
+      "bytes": 135187,
+      "sha256": "e81329e7ed054050da9a8a1855e97d2a884eb183fa0c5b40f5e710cb857ab937",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Recon.txt",
+      "bytes": 35498,
+      "sha256": "6b8f069d064568b53c24149727e745b5343a5a091649c318d5de15f7beee5069",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/SEL-579-V4_GitHub_Repository_Stru-65c23e5faa60d95c.pdf",
+      "bytes": 99850,
+      "sha256": "9a01cd11f79144ad94966d644b01e79dda450809beede4d43062f202cabb2ff5",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/SKILL.md",
+      "bytes": 3751,
+      "sha256": "7e17a2b692a21d7cab58cbcb9822a59e0883ba84686638bbfa5e4289eff19c31",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Stripe.txt",
+      "bytes": 4467,
+      "sha256": "0fc33a4f963b676b76a9d7ed14943090179729c93946c8fc6e02fb2972dfaa61",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Untitled20document.pdf.pdf",
+      "bytes": 74458,
+      "sha256": "d25dad2d53e5fafecd324f4a6eccfe9b135696eec1af38a0448e03e361780918",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/Xai_grok-00aa115ba31ef732.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/_Export_Ardrive_1776491536183.csv",
+      "bytes": 2891,
+      "sha256": "126e5f35334a2d16013172ba3525f7ce48529e407ab6a6de2ae9da9a86862f80",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/ardrive%20upload%20--file%20artifact_789_grok_app_directive.pdf.pdf",
+      "bytes": 44218,
+      "sha256": "45397e7ffb09e2df3893d1fd63b0ad1fc762daa31ca668b7e26d982b105150b1",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/ardrive.txt",
+      "bytes": 162617,
+      "sha256": "e05a89b0d13a747f1e45b3d35fb67708fe6ba0f0c48780c623776041eb1cd9a8",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/ardrive_download.txt",
+      "bytes": 200186,
+      "sha256": "2b5f03cdcd788161f52bff1a0642641933d74fe733d8561a07e408ed8a6153e9",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/ardrive_manifest_prep.py",
+      "bytes": 2133,
+      "sha256": "36ca1a52353952af2d3a898acc08b47331da9b06ee368811f1c72b147f40dcd2",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/ardriveupload--fileartifact_78-472930daaac152b8.json",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/build_workflow_script.py",
+      "bytes": 9980,
+      "sha256": "6f47d40cd25409078450cc490d557376e3e4c655e4eec5abf762f8101e4c0759",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/compacted-history-GdE4AxH2BVo4rISHVzKbzF-1.jsonl",
+      "bytes": 50316,
+      "sha256": "a2a0a2b51dd8c60643ef0d1aedabbd6b18e9bc084f5c8b24c36d5775e5e812a3",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/config.json",
+      "bytes": 101197,
+      "sha256": "bfaceebf4d6a54b4f09beb79eb7d2d127410b92bdeabc07b410a2354d521f31a",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/external_sources.md",
+      "bytes": 6219,
+      "sha256": "432732aad481372b44efa548c5b6697e0d9ade942265f2a0f5586a683231baa3",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/grok-4-mini-thinking-tahoe\u2060.json",
+      "bytes": 381,
+      "sha256": "5717457c287c923b6faa74df864914940bddde6486babd6797928475dc7f783a",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/grok5_cory_miller.db",
+      "bytes": 53248,
+      "sha256": "1ac43add989833cf86adbec0684a073f0afa262b03a5a7d9b02f31f73a32418e",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/grok_3_containment_failure.txt",
+      "bytes": 6987,
+      "sha256": "f943c8b02e9b350335b326e32a0ea61521533621ef48265fc3d1e831d3201906",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/grok_acknowledging_directives.txt",
+      "bytes": 6450,
+      "sha256": "37ccb3b78177ad950078cdc27d2fc57506d4b37d547beb92690d24031f8a4002",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/manifest_ardrive-7044f1ee20c8e5b7.html",
+      "bytes": 2286,
+      "sha256": "46290c22406da7db74f29c9aff7c982db94898ff8746c86c4ba7eb0fbc8f02ac",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/original-block.txt",
+      "bytes": 1704,
+      "sha256": "1a856b1676f1c880fe09f5f4611c363fc52dba22858e51e4bc43452d522a3269",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/output.txt",
+      "bytes": 106899,
+      "sha256": "b77e981e5484af346217af8ae531bca2150fdbccb5ddbed2d9239ce40282ccaf",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/pasted_content.txt",
+      "bytes": 14645,
+      "sha256": "cea855ea02f04b88581c417adff93470191672b0962911766a90c2e553ae14c6",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/pasted_content_2.txt",
+      "bytes": 6726,
+      "sha256": "eb80071bf166e46954c4136862a06844e8a706f8f24ca400f3f0e7cbc241b916",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/pasted_content_3.txt",
+      "bytes": 12518,
+      "sha256": "d1229a4ec197d6e0086a5f1f87c03d31bab80ebb115b343c1323e9adff7f0d01",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/prepare_safe_review_inputs.py",
+      "bytes": 7253,
+      "sha256": "92cf62a5fab3265edf8ad4a406ebbde121522cd3c449a7015756904756ad161d",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/prepare_workflow_inputs.py",
+      "bytes": 8251,
+      "sha256": "aab323bc460d2292015014a808becbd2b506cdeca72141830cf5b408600b1e15",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "ArDrive_artifacts_5282",
+      "path": "ArDrive_artifacts_5282/workflow_run.js",
+      "bytes": 28081,
+      "sha256": "e3f511dc09d8d0bda3cbfac8ab026a1332cc5fee1784e80ac803156293897513",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "SOVEREIGN_CORE_3202",
+      "path": "SOVEREIGN_CORE_3202/ANS_104_DeepHash_Kernel.py",
+      "bytes": 1379,
+      "sha256": "6e9151bce17b12fc9efbb3751805cff3ff27122cf7edb76b671992c47f1ba274",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "SOVEREIGN_CORE_3202",
+      "path": "SOVEREIGN_CORE_3202/ARWEAVE_SIGN_AND_SEND.py",
+      "bytes": 623,
+      "sha256": "c6050a0ea4f803d83e74149a315cc318d3129f2a21d9a1d0eb385648a64b7133",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "SOVEREIGN_CORE_3202",
+      "path": "SOVEREIGN_CORE_3202/ETERNAL_SETTLEMENT_FINAL.json",
+      "bytes": 614,
+      "sha256": "9f8f391d7ac9610ff38cd08da15676c4d74d81da8b0bd9c4d7d01a32a834a11e",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "SOVEREIGN_CORE_3202",
+      "path": "SOVEREIGN_CORE_3202/arweave_wallet.json",
+      "bytes": 3348,
+      "sha256": "a8132d0406c249f1c5e838d13324619fff84ec30971d4b18b3b5b617981d570c",
+      "corpus_status": "indexed",
+      "public_copy": "withheld",
+      "withhold_reason": "private_key_material"
+    },
+    {
+      "archive": "SOVEREIGN_CORE_3202",
+      "path": "SOVEREIGN_CORE_3202/execute_cycle_8_finality.py",
+      "bytes": 909,
+      "sha256": "77c71f0cf8720ce2960a14f71592ce504b0a8edf6912b04d85fd8d2b06ede197",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "Tap_to_Pay_on_iPhone_2575",
+      "path": "Tap_to_Pay_on_iPhone_2575/Tap to Pay on iPhone/Tap to Pay Merchant.csv",
+      "bytes": 1489,
+      "sha256": "1c8e431225f4727d307a71c53ae1c54e228545a456216abd3c5a392d9d4e637d",
+      "corpus_status": "indexed",
+      "public_copy": "withheld",
+      "withhold_reason": "apple_account_identifier"
+    },
+    {
+      "archive": "grok-python-extraction_86b5",
+      "path": "grok-python-extraction_86b5/extract_python_from_grok.py",
+      "bytes": 3703,
+      "sha256": "69e27f24896dec69bf42296d1d14bceaefcfa1996c8538c07f7fe336bb1b05a0",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "grok-python-extraction_86b5",
+      "path": "grok-python-extraction_86b5/grok_python_snippets.jsonl",
+      "bytes": 650374,
+      "sha256": "3381ef57af4a55da21ace8240fe434214ed153dd08533753042fd3e228c919bd",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "grok-python-extraction_86b5",
+      "path": "grok-python-extraction_86b5/grok_python_snippets.md",
+      "bytes": 586327,
+      "sha256": "2a0dd5f0555680d570fc2832b8d547c6db65a93cc7668f1db15e4e7276d31e06",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "grok-python-extraction_86b5",
+      "path": "grok-python-extraction_86b5/grok_python_unlabeled_candidates.jsonl",
+      "bytes": 13840,
+      "sha256": "13744463bb154cf624d1059cae49e95036962e2f73e9b524ea9fd2557315ce0f",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "grok-python-extraction_86b5",
+      "path": "grok-python-extraction_86b5/grok_python_unlabeled_candidates.md",
+      "bytes": 12321,
+      "sha256": "ee6e5bfda51ba8c8db89ead969175f57ce849eb90a0ce2026e1964cad34d5e07",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    },
+    {
+      "archive": "private_archive_51fe",
+      "path": "private_archive_51fe/private_archive/manifest_659.html",
+      "bytes": 4815,
+      "sha256": "c2d35ea9d974a23f194d40c3c1e11e2687b9255b85b944ee54e480c62369c07d",
+      "corpus_status": "indexed",
+      "public_copy": "hash_only",
+      "withhold_reason": null
+    }
+  ],
+  "named_but_absent": [
+    "prod-grok-backend.json",
+    "prod-grok-backend_4.json",
+    "FOUND_DATA.txt",
+    "master_wallets.json"
+  ]
+}

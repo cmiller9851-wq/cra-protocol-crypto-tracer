@@ -64,6 +64,8 @@ Live `GET https://api.quickprompt.solutions/api/assistant/config` returned HTTP 
 
 `prod-grok-backend.json` is named in `docs/production/2026-12-19/corpus-crossreference-2026-12-19.md`. GitHub code search did not find that filename in `cmiller9851-wq` repositories. A live Grok completion was not attempted, because no owner key was supplied and the service provider is not configured.
 
+The six archives uploaded on December 26, 2026 are part of the owner corpus. They are indexed in `docs/corpus/CORPUS_REGISTER_2026-12-26.md` and `docs/corpus/corpus-index-2026-12-26.json`. That integration records hashes and the read-only cross-check. It does not copy private-key material into this public repository, and it does not authorize migration.
+
 ## Gateway
 
 Live `GET /api/gateway/status` returned `configured: false`. Live health returned `gateway_configured: false`. Integrations list `secure_gateway` as `configured-pending-secret`.
@@ -121,6 +123,7 @@ No production change was made in this stage. The current rollback is to leave th
 
 - On-device Apple and Expo builds
 - `prod-grok-backend.json`
+- Corpus source files named by Kernel and Recon, including `prod-grok-backend_4.json`, `FOUND_DATA.txt`, and `master_wallets.json`
 - `GATEWAY_HMAC_SECRET` absent from Atlas secret names; gateway still fail-closed
 - Public Atlas source does not contain the live listen handler
 - No PostgreSQL/Supabase source located
