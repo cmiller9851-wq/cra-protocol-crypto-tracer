@@ -1,6 +1,9 @@
 # QPS unified backend v1 — staged discovery
 
-Status: `STAGED_PLAN`. Production migration: `NOT_AUTHORIZED`.
+Status: `MIGRATION_STARTED` December 26, 2026 on owner direction.
+Steps 2–3 done (compatibility map + contract checks); step 4 Atlas
+read-only tracer adapter implemented separately. Client rebind, data
+move, and duplicate-route retirement remain separately gated.
 
 Checked December 26, 2026. This record covers execution steps 1 through 3 only: discover, verify, and map. No DNS change, production database change, account-setting change, payment-routing change, secret entry, backup export, adapter, client rebind, or deploy was performed.
 
