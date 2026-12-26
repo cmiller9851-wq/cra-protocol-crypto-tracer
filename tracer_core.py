@@ -80,10 +80,13 @@ class CRAProtocolCore:
         Runs the Peel Chain heuristic and formats the result into a Nodes/Edges structure
         for front-end visualization.
         """
+        hops = int(max_hops)
+        if hops < 1 or hops > 5:
+            raise ValueError("max_hops must be between 1 and 5")
         # The query finds paths where the flow is dominated by the 'change' address.
         cypher_query = f"""
         MATCH (start:Address {{hash: $start_address}})
-        MATCH path = (start)-[s:SENT*1..{max_hops}]->(end)
+        MATCH path = (start)-[s:SENT*1..{hops}]->(end)
         
         // Simplified Peel Chain Heuristic: Follow paths with large transfers (> $500)
         WHERE ALL(rel IN s WHERE rel.amount_usd > 500)

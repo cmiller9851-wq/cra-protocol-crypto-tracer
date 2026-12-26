@@ -51,5 +51,30 @@ API Endpoints
  * Trace Initiation (Visualization Ready): /api/v1/trace_graph?start_address=<hash>
  * Mixer Analysis Correlation: /api/v1/analyze_mixer?source_address=<hash>&mixer_name=<name>
  * Address Intelligence: /api/v1/address/<hash>
-<!-- end list -->
+ * Public search: /api/v1/search?q=<address-or-tx>
+ * Transaction lookup: /api/v1/tx/<hash>
+ * Networks: /api/v1/networks
+ * Optional tenant session: POST /api/v1/session
+ * Account deletion: DELETE /api/v1/account
+
+If `NEO4J_PASSWORD` is unset, the API uses live public-chain providers (Bitcoin via Blockstream/mempool.space, Ethereum via PublicNode/Cloudflare/Routescan/Ethplorer). Demo seed data is never returned as live evidence.
+
+## Mobile app
+
+Shared React Native / Expo client: `mobile/`.
+
+```bash
+# terminal 1
+python app.py
+
+# terminal 2
+cd mobile
+npm ci
+npx expo start
+```
+
+Set `EXPO_PUBLIC_API_BASE` to the authorized tracer API. The mobile client never receives Neo4j credentials.
+
+See `docs/DEPLOY.md`, `docs/STORE.md`, `docs/PRIVACY.md`, and `docs/ROLLBACK.md`. Production deployment and store submission require owner approval.
+
 
