@@ -21,3 +21,11 @@ google-services.json
 GoogleService-Info.plist
 .DS_Store
 coverage/
+
+# Local financial records and key material
+*.private.json
+*.local.json
+arweave_wallet.json
+master_wallets.json
+*.pem
+*.key
