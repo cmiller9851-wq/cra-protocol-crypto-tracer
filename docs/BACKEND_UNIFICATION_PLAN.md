@@ -91,3 +91,7 @@ Checked December 26, 2026. No secret values were read. No files were changed on 
 - Payout versus collection decision
 
 Stage 0 does not configure the gateway, enter a secret, rebuild an app, or migrate data.
+
+## Unified backend v1 directive
+
+On December 26, 2026 the owner issued `QPS_UNIFIED_BACKEND_V1` with `CURRENT_STATE: STAGED_PLAN` and `PRODUCTION_MIGRATION: NOT_AUTHORIZED`. Discovery, Apple and Grok verification, and the current API map are recorded in `docs/UNIFIED_BACKEND_V1_STAGE.md`. Steps that would back up, adapt, migrate, rebind clients, or cut over were not started.
