@@ -1,6 +1,7 @@
 name: Patriot Enforcement
 on: [push]
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   audit:
