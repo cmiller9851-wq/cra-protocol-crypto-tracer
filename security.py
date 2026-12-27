@@ -77,7 +77,9 @@ def apply_security_headers(resp: Response) -> Response:
 
 
 def hash_token(token: str) -> str:
-    pepper = os.getenv("TOKEN_PEPPER", "qps-tracer-dev-pepper")
+    pepper = os.getenv("TOKEN_PEPPER")
+    if not pepper:
+        raise RuntimeError("TOKEN_PEPPER env var is required (no default)")
     return hashlib.sha256(f"{pepper}:{token}".encode("utf-8")).hexdigest()
 
 

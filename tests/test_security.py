@@ -57,6 +57,17 @@ def test_search_rejects_malicious_input():
     assert r.status_code == 400
 
 
+def test_token_hash_fails_closed_without_pepper(monkeypatch):
+    monkeypatch.delenv("TOKEN_PEPPER", raising=False)
+    from security import hash_token
+    try:
+        hash_token("qa-token")
+    except RuntimeError as exc:
+        assert "TOKEN_PEPPER" in str(exc)
+    else:
+        raise AssertionError("missing TOKEN_PEPPER must fail closed")
+
+
 def test_security_headers_present():
     r = client().get("/healthz")
     assert r.headers["X-Content-Type-Options"] == "nosniff"

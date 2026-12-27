@@ -1,12 +1,13 @@
+import os
 from neo4j import GraphDatabase, basic_auth
 from typing import Dict, Any
 from datetime import datetime
 
 # --- Configuration (Copied here for standalone clarity, but will be used by tracer_core) ---
-NEO4J_URI = "bolt://localhost:7687"
-NEO4J_USER = "neo4j"
-NEO4J_PASSWORD = "your_strong_password" 
-DATABASE_NAME = "neo4j"
+NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+NEO4J_USER = os.getenv("NEO4J_USER", "neo4j")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD")
+DATABASE_NAME = os.getenv("NEO4J_DATABASE", "neo4j")
 
 # Helper function placeholder for load_transaction used below
 # NOTE: This relies on the actual load_transaction logic being in the CORE object
@@ -50,6 +51,8 @@ def seed_mixer_analysis_data(core):
     Creates sample data to simulate a fund flow through a mixing service 
     where source and destination amounts/timestamps are correlated.
     """
+    if not NEO4J_PASSWORD:
+        raise RuntimeError("NEO4J_PASSWORD env var is required (no default)")
     driver = GraphDatabase.driver(NEO4J_URI, auth=(NEO4J_USER, NEO4J_PASSWORD))
     
     # 1. Clear database

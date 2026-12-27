@@ -32,10 +32,10 @@ The solution is built on a modular Python stack designed for maximum speed and a
 docker run \
     --name neo4j-tracer \
     -p 7474:7474 -p 7687:7687 \
-    -e NEO4J_AUTH=neo4j/your_strong_password \
+    -e NEO4J_AUTH=neo4j/${NEO4J_PASSWORD} \
     neo4j:5.0
 
-NOTE: Change your_strong_password and update the configuration within tracer_core.py accordingly.
+NOTE: Set `NEO4J_PASSWORD` in the environment. The application reads it from the environment and does not ship a default password.
 3. Application Setup
 # Clone the repository
 git clone [https://github.com/your-username/cra-protocol-crypto-tracer.git](https://github.com/your-username/cra-protocol-crypto-tracer.git)
