@@ -800,6 +800,7 @@ async function ensureSchema(env) {
       FOREIGN KEY(tenant_id) REFERENCES tenants(tenant_id) ON DELETE CASCADE)`),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS rate_limits (
       ip TEXT PRIMARY KEY, window_start INTEGER NOT NULL, count INTEGER NOT NULL)`),
+    env.DB.prepare("CREATE TABLE IF NOT EXISTS verified_events(event_id TEXT PRIMARY KEY, nonce TEXT NOT NULL)"),
     env.DB.prepare(`CREATE TABLE IF NOT EXISTS licenses (
       license_id TEXT PRIMARY KEY, license_hash TEXT NOT NULL UNIQUE, license_plain TEXT,
       checkout_session_id TEXT UNIQUE, subscription_id TEXT, offer_id TEXT NOT NULL,
@@ -837,7 +838,7 @@ async function hmacSha256Hex(secret, message) {
 }
 
 async function verifyStripeSignature(raw, header, secret) {
-  if (!header || !secret) return false;
+  if (!header || typeof secret !== "string" || !secret.trim()) return false;
   const parts = Object.fromEntries(
     header.split(",").map((item) => {
       const trimmed = item.trim();
@@ -846,7 +847,7 @@ async function verifyStripeSignature(raw, header, secret) {
     }),
   );
   const timestamp = Number(parts.t);
-  if (!timestamp || Math.abs(Date.now() / 1000 - timestamp) > 300) return false;
+  if (!Number.isSafeInteger(timestamp) || !timestamp || Math.abs(Date.now() / 1000 - timestamp) > 300) return false;
   const expected = await hmacSha256Hex(secret, `${parts.t}.${raw}`);
   const candidates = header.split(",").filter((item) => item.startsWith("v1=")).map((item) => item.slice(3));
   return candidates.some((value) => value.length === expected.length && timingSafeEqual(value, expected));
@@ -861,21 +862,74 @@ async function redeemLicense(licenseKey, env) {
   return null;
 }
 
-async function issuePaidLicense(env, session) {
+const OWN_ACCOUNT = "acct_1SWSFl91rcBNOGHh";
+
+function blockedEvidence(value) {
+  if (typeof value === "string") {
+    return /^(settled|simulated|quarantined_false_success|unbacked_claim|pending|requires_capture|unknown)$/i.test(value.trim())
+      || /CRA-968M-BEN-572|31\s*U\.?S\.?C\.?\s*§?\s*1304|\$\s*(?:968M|96\.8M|972\.5M|1\.71B|2\.17B|7\.1M|4\.5M|968000000|96800000|972500000|1710000000|2170000000|7100000|4500000)/i.test(value.replace(/,/g, ""));
+  }
+  return value && typeof value === "object" && Object.entries(value).some(([k,v]) =>
+    (/^(simulated|simulation|is_test|mock|test|test_mode|test_clock)$/i.test(k) && v !== false && v !== null)
+    || (/^(account|account_id|stripe_account|context|on_behalf_of)$/i.test(k) && v !== null && v !== OWN_ACCOUNT)
+    || blockedEvidence(v));
+}
+
+// Staging validates receipts only. It cannot enter the production license path.
+export async function verifyReceipt(raw, signature, env, staging = false) {
+  if (!await verifyStripeSignature(raw, signature, env.STRIPE_WEBHOOK_SECRET)) return null;
+  let event;
+  try { event = JSON.parse(raw); } catch { return null; }
+  const obj = event?.data?.object;
+  const mode = staging ? "staging" : "production";
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+  if (env.QPS_MODE !== mode || env.STRIPE_ACCOUNT_ID !== OWN_ACCOUNT
+      || typeof event?.id !== "string" || !/^evt_[A-Za-z0-9]+$/.test(event.id)
+      || event.object !== "event" || !obj || blockedEvidence(event)
+      || event.livemode !== !staging || obj.livemode !== !staging
+      || [event, obj.metadata, event.metadata].some(v => v != null &&
+        (typeof v !== "object" || Array.isArray(v) || ("mode" in v && v.mode !== mode)))
+      || [event.metadata, obj.metadata].some(v => v && ("livemode" in v && String(v.livemode) !== String(!staging)))
+      || (event.status !== undefined && event.status !== "succeeded")
+      || (event.account !== undefined && event.account !== OWN_ACCOUNT)
+      || (event.context !== undefined && event.context !== OWN_ACCOUNT)) return null;
+  if (["checkout.session.completed","checkout.session.async_payment_succeeded"].includes(event.type)) {
+    const offer = obj.metadata?.offer_id || obj.subscription_details?.metadata?.offer_id;
+    if (obj.object !== "checkout.session" || obj.status !== "complete" || obj.payment_status !== "paid"
+        || !["payment","subscription"].includes(obj.mode) || !TRACER_OFFERS.has(offer)
+        || typeof obj.id !== "string" || !(staging ? /^cs_test_[a-zA-Z0-9]+$/ : /^cs_live_[a-zA-Z0-9]+$/).test(obj.id)
+        || !Number.isSafeInteger(obj.amount_total) || obj.amount_total <= 0
+        || !/^[a-z]{3}$/.test(obj.currency || "")) return null;
+  } else if (!["customer.subscription.deleted","customer.subscription.updated"].includes(event.type)
+      || obj.object !== "subscription" || !/^sub_[a-zA-Z0-9]+$/.test(obj.id || "")
+      || !["active","canceled","incomplete_expired","unpaid"].includes(obj.status)) return null;
+  return event;
+}
+
+// D1 batch is atomic. A retry cannot acquire the existing event's nonce.
+async function recordOnce(env, eventId, statement, args) {
+  const nonce = crypto.randomUUID();
+  const results = await env.DB.batch([
+    env.DB.prepare("INSERT INTO verified_events(event_id,nonce) VALUES (?,?) ON CONFLICT(event_id) DO NOTHING").bind(eventId,nonce),
+    env.DB.prepare(statement).bind(...args,eventId,nonce),
+  ]);
+  if (results?.length !== 2 || results.some(r => r.success !== true)) throw new Error("Receipt write failed");
+}
+
+async function issuePaidLicense(env, session, eventId) {
   const offerId = String(session.metadata?.offer_id || session.subscription_details?.metadata?.offer_id || "");
   if (!TRACER_OFFERS.has(offerId)) return;
-  if (session.payment_status && session.payment_status !== "paid" && session.payment_status !== "no_payment_required") return;
-  const sessionId = String(session.id || "");
-  if (!sessionId.startsWith("cs_")) return;
-  const existing = await env.DB.prepare("SELECT license_id FROM licenses WHERE checkout_session_id = ?").bind(sessionId).first();
-  if (existing) return;
+  if (session.payment_status !== "paid") throw new Error("Unpaid");
+  const sessionId = session.id;
   const licenseId = crypto.randomUUID();
   const key = `qp_tracer_${newToken()}`;
   const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id || null;
-  await env.DB.prepare(
+  await recordOnce(env, eventId,
     `INSERT INTO licenses(license_id, license_hash, license_plain, checkout_session_id, subscription_id, offer_id, status, claimed, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, 'active', 0, ?)`,
-  ).bind(licenseId, await hashToken(key, env), key, sessionId, subscriptionId, offerId, nowIso()).run();
+     SELECT ?, ?, ?, ?, ?, ?, 'active', 0, ? WHERE EXISTS
+     (SELECT 1 FROM verified_events WHERE event_id=? AND nonce=?)
+     ON CONFLICT(checkout_session_id) DO NOTHING`,
+    [licenseId, await hashToken(key, env), key, sessionId, subscriptionId, offerId, nowIso()]);
 }
 
 async function checkRateLimit(request, env) {
@@ -1366,25 +1420,19 @@ async function handle(request, env) {
 
   if (path === "/api/v1/stripe/webhook" && request.method === "POST") {
     const raw = await request.text();
-    const ok = await verifyStripeSignature(raw, request.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET);
-    if (!ok) return json({ error: "Invalid webhook signature" }, 400);
-    let event;
-    try {
-      event = JSON.parse(raw);
-    } catch {
-      return json({ error: "Invalid webhook payload" }, 400);
-    }
+    const event = await verifyReceipt(raw, request.headers.get("Stripe-Signature"), env);
+    if (!event) return json({ error: "DENY" }, 400);
     const type = String(event.type || "");
     const obj = event.data?.object || {};
     if (type === "checkout.session.completed" || type === "checkout.session.async_payment_succeeded") {
-      await issuePaidLicense(env, obj);
+      await issuePaidLicense(env, obj, event.id);
     } else if (type === "customer.subscription.deleted" || type === "customer.subscription.updated") {
       const status = String(obj.status || "");
       const subscriptionId = String(obj.id || "");
       if (subscriptionId && (type === "customer.subscription.deleted" || ["canceled", "unpaid", "incomplete_expired"].includes(status))) {
-        await env.DB.prepare("UPDATE licenses SET status = 'inactive' WHERE subscription_id = ?").bind(subscriptionId).run();
+        await recordOnce(env, event.id, "UPDATE licenses SET status = 'inactive' WHERE subscription_id = ? AND EXISTS (SELECT 1 FROM verified_events WHERE event_id=? AND nonce=?)", [subscriptionId]);
       } else if (subscriptionId && status === "active") {
-        await env.DB.prepare("UPDATE licenses SET status = 'active' WHERE subscription_id = ?").bind(subscriptionId).run();
+        await recordOnce(env, event.id, "UPDATE licenses SET status = 'active' WHERE subscription_id = ? AND EXISTS (SELECT 1 FROM verified_events WHERE event_id=? AND nonce=?)", [subscriptionId]);
       }
     }
     return json({ received: true });
